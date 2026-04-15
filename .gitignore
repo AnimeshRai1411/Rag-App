@@ -1,0 +1,17 @@
+# Xcode
+DerivedData/
+build/
+*.xcworkspace
+*.xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Large files
+*.zip
+*.pdf
+*.gguf
+*.a
+*.jpg
+*.png
