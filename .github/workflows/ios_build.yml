@@ -19,11 +19,15 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
-      - name: Build llama.cpp for Mac Catalyst
+      - name: Install dependencies
+        run: |
+          brew install libomp cmake
+
+      - name: Build llama.cpp
         run: |
           git clone https://github.com/ggerganov/llama.cpp.git llama_src
           cd llama_src
-          mkdir build-catalyst && cd build-catalyst
+          mkdir build-out && cd build-out
           cmake .. \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_BUILD_TYPE=Release \
@@ -32,36 +36,48 @@ jobs:
             -DLLAMA_BUILD_SERVER=OFF \
             -DGGML_METAL=OFF \
             -DBUILD_SHARED_LIBS=OFF
-          make -j4 llama ggml
-          find . -name "*.a" | head -20
-          cp src/libllama.a ../../ios_app/libllama-ios.a || \
-          cp libllama.a ../../ios_app/libllama-ios.a || \
-          find . -name "libllama.a" -exec cp {} ../../ios_app/libllama-ios.a \;
-          echo "llama built: $(ls ../../ios_app/libllama-ios.a)"
+          make -j4
+          find . -name "libllama.a" | head -5
+          find . -name "libggml.a" | head -5
+          # Copy all .a files to ios_app
+          find . -name "*.a" -exec cp {} ../../ios_app/ \;
+          # Rename to expected names
+          ls ../../ios_app/*.a
+          cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
+          echo "Done building llama"
 
-      - name: Build FAISS for Mac Catalyst
+      - name: Build FAISS
         run: |
           git clone https://github.com/facebookresearch/faiss.git faiss_src
           cd faiss_src
-          mkdir build-catalyst && cd build-catalyst
+          mkdir build-out && cd build-out
           cmake .. \
             -DFAISS_ENABLE_GPU=OFF \
             -DFAISS_ENABLE_PYTHON=OFF \
             -DBUILD_TESTING=OFF \
             -DBUILD_SHARED_LIBS=OFF \
+            -DFAISS_OPT_LEVEL=generic \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Release \
+            -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$(brew --prefix libomp)/include" \
+            -DOpenMP_CXX_LIB_NAMES="omp" \
+            -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib
           make -j4 faiss
-          find . -name "*.a" | head -10
-          cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a || \
+          find . -name "libfaiss.a" | head -5
           find . -name "libfaiss.a" -exec cp {} ../../ios_app/libfaiss-ios.a \;
-          echo "faiss built: $(ls ../../ios_app/libfaiss-ios.a)"
+          echo "Done building FAISS"
 
       - name: Patch Mac Catalyst incompatible APIs
         run: |
           sed -i '' \
             's/FileManager.default.homeDirectoryForCurrentUser/FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!/g' \
             ios_app/FAISSservice.swift
+          echo "Patched FAISSservice.swift"
+
+      - name: List libraries
+        run: |
+          echo "=== Libraries in ios_app ==="
+          ls -la ios_app/*.a 2>/dev/null || echo "No .a files found"
 
       - name: Build for Mac Catalyst
         run: |
