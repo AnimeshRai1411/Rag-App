@@ -19,37 +19,21 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
+      - name: Show scheme list
+        run: |
+          xcodebuild -project ios_app/ios_app.xcodeproj -list
+
       - name: Build for Simulator
         run: |
-          cd ios_app
-          if ls *.xcworkspace 1> /dev/null 2>&1; then
-            WORKSPACE=$(ls *.xcworkspace | head -1)
-            SCHEME=$(xcodebuild -workspace "$WORKSPACE" -list | grep -A 10 "Schemes:" | grep -v "Schemes:" | head -1 | xargs)
-            echo "Building workspace: $WORKSPACE, scheme: $SCHEME"
-            xcodebuild clean build \
-              -workspace "$WORKSPACE" \
-              -scheme "$SCHEME" \
-              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
-              -configuration Debug \
-              -derivedDataPath ../DerivedData \
-              CODE_SIGNING_ALLOWED=NO
-          else
-            PROJECT=$(ls *.xcodeproj | head -1)
-            SCHEME=$(xcodebuild -project "$PROJECT" -list | grep -A 10 "Schemes:" | grep -v "Schemes:" | head -1 | xargs)
-            echo "Building project: $PROJECT, scheme: $SCHEME"
-            xcodebuild clean build \
-              -project "$PROJECT" \
-              -scheme "$SCHEME" \
-              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
-              -configuration Debug \
-              -derivedDataPath ../DerivedData \
-              CODE_SIGNING_ALLOWED=NO
-          fi
-
-      - name: Find built app
-        run: |
-          echo "=== Searching for .app ==="
-          find DerivedData -name "*.app" -type d | head -10
+          SCHEME=$(xcodebuild -project ios_app/ios_app.xcodeproj -list | grep -A 20 "Schemes:" | grep -v "Schemes:" | grep -v "^$" | head -1 | xargs)
+          echo "Using scheme: $SCHEME"
+          xcodebuild clean build \
+            -project ios_app/ios_app.xcodeproj \
+            -scheme "$SCHEME" \
+            -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
+            -configuration Debug \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Boot simulator and take screenshot
         run: |
@@ -57,7 +41,7 @@ jobs:
           echo "App path: $APP_PATH"
 
           if [ -z "$APP_PATH" ]; then
-            echo "ERROR: No .app found in DerivedData"
+            echo "ERROR: No .app found"
             find DerivedData -name "*.app" -type d
             exit 1
           fi
