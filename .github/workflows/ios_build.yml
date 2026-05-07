@@ -23,8 +23,15 @@ jobs:
         run: |
           brew install libomp cmake
           echo "libomp prefix: $(brew --prefix libomp)"
-          ls $(brew --prefix libomp)/lib/
-          ls $(brew --prefix libomp)/include/
+
+      - name: Download Qwen3-0.6B model
+        run: |
+          echo "Downloading qwen.gguf from Hugging Face..."
+          curl -L \
+            "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/qwen3-0.6b-q4_k_m.gguf" \
+            -o ios_app/qwen.gguf \
+            --progress-bar
+          echo "Model size: $(du -sh ios_app/qwen.gguf)"
 
       - name: Build llama.cpp for Mac Catalyst
         run: |
@@ -92,10 +99,12 @@ jobs:
             's/FileManager.default.homeDirectoryForCurrentUser/FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!/g' \
             ios_app/FAISSservice.swift
 
-      - name: List all libraries
+      - name: List all libraries and model
         run: |
-          echo "=== All .a files in ios_app ==="
-          ls -la ios_app/*.a 2>/dev/null || echo "No .a files found"
+          echo "=== .a files ==="
+          ls -la ios_app/*.a 2>/dev/null || echo "No .a files"
+          echo "=== model file ==="
+          ls -lh ios_app/qwen.gguf 2>/dev/null || echo "No model file"
 
       - name: Build for Mac Catalyst
         run: |
@@ -118,14 +127,24 @@ jobs:
             exit 1
           fi
 
-      - name: Launch app and screenshot
+      - name: Copy model into built app bundle
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
           echo "App path: $APP_PATH"
+          cp ios_app/qwen.gguf "$APP_PATH/Contents/Resources/qwen.gguf" 2>/dev/null || \
+          cp ios_app/qwen.gguf "$APP_PATH/qwen.gguf" 2>/dev/null || true
+          echo "=== App bundle contents ==="
+          ls "$APP_PATH/"
+
+      - name: Launch app and screenshot
+        run: |
+          APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
+          echo "Launching: $APP_PATH"
           open "$APP_PATH" &
-          sleep 8
+          sleep 15
           mkdir -p screenshots
           screencapture -x screenshots/app_launch.png
+          echo "Screenshot taken"
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
