@@ -19,13 +19,37 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
-      - name: Debug repo structure
+      - name: Build llama.cpp for Mac Catalyst
         run: |
-          ls -la
-          ls -la ios_app/
-          ls -la ios_appTests/ || true
-          find . -name "*.a" 2>/dev/null | grep -v DerivedData || echo "No .a files found"
-          find . -name "*.dylib" 2>/dev/null | grep -v DerivedData || echo "No .dylib files found"
+          git clone https://github.com/ggerganov/llama.cpp.git llama_src
+          cd llama_src
+          mkdir build-catalyst && cd build-catalyst
+          cmake .. \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=macosx \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DCMAKE_BUILD_TYPE=Release
+          make -j4 llama
+          cp libllama.a ../../ios_app/libllama-ios.a
+          echo "llama built successfully"
+
+      - name: Build FAISS for Mac Catalyst
+        run: |
+          git clone https://github.com/facebookresearch/faiss.git faiss_src
+          cd faiss_src
+          mkdir build-catalyst && cd build-catalyst
+          cmake .. \
+            -DFAISS_ENABLE_GPU=OFF \
+            -DFAISS_ENABLE_PYTHON=OFF \
+            -DBUILD_TESTING=OFF \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_BUILD_TYPE=Release
+          make -j4 faiss
+          cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
+          echo "FAISS built successfully"
 
       - name: Patch Mac Catalyst incompatible APIs
         run: |
@@ -42,11 +66,10 @@ jobs:
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee build_output.txt | grep -E "error:|library not found|framework not found|BUILD FAILED|BUILD SUCCEEDED" || true
+            2>&1 | tee build_output.txt | grep -E "error:|BUILD FAILED|BUILD SUCCEEDED" || true
 
           if grep -q "BUILD FAILED" build_output.txt; then
-            echo "=== ERRORS ==="
-            grep -E "error:|library not found|framework not found" build_output.txt | head -30
+            grep -E "error:|library not found" build_output.txt | head -20
             exit 1
           fi
 
@@ -68,7 +91,7 @@ jobs:
 
       - name: Upload build log
         uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: build-logs
           path: build_output.txt
