@@ -19,18 +19,16 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
-      - name: Show scheme list
+      - name: Install iOS Simulator Runtime
         run: |
-          xcodebuild -project ios_app.xcodeproj -list
+          xcodebuild -downloadPlatform iOS
 
       - name: Build for Simulator
         run: |
-          SCHEME=$(xcodebuild -project ios_app.xcodeproj -list | grep -A 20 "Schemes:" | grep -v "Schemes:" | grep -v "^$" | head -1 | xargs)
-          echo "Using scheme: $SCHEME"
           xcodebuild clean build \
             -project ios_app.xcodeproj \
-            -scheme "$SCHEME" \
-            -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
+            -scheme ios_app \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO
@@ -46,7 +44,7 @@ jobs:
             exit 1
           fi
 
-          UDID=$(xcrun simctl list devices available | grep "iPad (10th generation)" | head -1 | grep -oE '[A-F0-9-]{36}')
+          UDID=$(xcrun simctl list devices available | grep "iPhone 16" | grep -v "Plus\|Pro\|Max" | head -1 | grep -oE '[A-F0-9-]{36}')
           echo "Simulator UDID: $UDID"
 
           xcrun simctl boot "$UDID" || true
@@ -75,4 +73,3 @@ jobs:
         with:
           name: build-logs
           path: DerivedData/**/Logs/
-          
