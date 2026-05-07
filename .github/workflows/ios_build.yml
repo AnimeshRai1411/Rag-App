@@ -1,4 +1,4 @@
-name: iOS Simulator Build
+name: iOS App Build (Mac Catalyst)
 
 on:
   push:
@@ -19,54 +19,34 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
-      - name: List available simulators
-        run: |
-          xcrun simctl list devices available
-          echo "---"
-          xcrun simctl list runtimes
-
-      - name: Build for Simulator
+      - name: Build for Mac Catalyst
         run: |
           xcodebuild clean build \
             -project ios_app.xcodeproj \
             -scheme ios_app \
-            -destination 'platform=iOS Simulator,id=dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder' \
+            -destination 'platform=macOS,variant=Mac Catalyst' \
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Boot simulator and take screenshot
+      - name: Find built app
         run: |
-          APP_PATH=$(find DerivedData -name "*.app" -path "*/Debug-iphonesimulator/*" -type d | head -1)
-          echo "App path: $APP_PATH"
+          echo "=== Built apps ==="
+          find DerivedData -name "*.app" -type d | head -10
 
-          if [ -z "$APP_PATH" ]; then
-            echo "ERROR: No .app found"
-            find DerivedData -name "*.app" -type d
-            exit 1
-          fi
+      - name: Launch app and screenshot
+        run: |
+          APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
+          echo "App: $APP_PATH"
 
-          # Pick any available iOS simulator
-          UDID=$(xcrun simctl list devices available | grep -E "iPhone|iPad" | head -1 | grep -oE '[A-F0-9-]{36}')
-          echo "Simulator UDID: $UDID"
-
-          if [ -z "$UDID" ]; then
-            echo "No iOS simulator found, listing all:"
-            xcrun simctl list devices
-            exit 1
-          fi
-
-          xcrun simctl boot "$UDID" || true
-          sleep 15
-
-          xcrun simctl install "$UDID" "$APP_PATH"
-          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP_PATH/Info.plist")
-          echo "Bundle ID: $BUNDLE_ID"
-          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          open "$APP_PATH" &
           sleep 8
 
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP_PATH/Info.plist")
+          echo "Bundle ID: $BUNDLE_ID"
+
           mkdir -p screenshots
-          xcrun simctl io "$UDID" screenshot screenshots/app_launch.png
+          screencapture -x screenshots/app_launch.png
           echo "Screenshot saved!"
 
       - name: Upload screenshots
