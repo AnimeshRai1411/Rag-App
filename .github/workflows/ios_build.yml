@@ -19,32 +19,6 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
-      - name: Show repo structure (debug)
-        run: |
-          echo "=== Root ==="
-          ls -la
-          echo "=== ios_app folder ==="
-          ls -la ios_app/ || echo "ios_app folder not found"
-          echo "=== Looking for xcodeproj/xcworkspace ==="
-          find . -name "*.xcodeproj" -o -name "*.xcworkspace" | head -20
-
-      - name: List available schemes (debug)
-        run: |
-          cd ios_app
-          # Try xcworkspace first, then xcodeproj
-          if ls *.xcworkspace 1> /dev/null 2>&1; then
-            WORKSPACE=$(ls *.xcworkspace | head -1)
-            echo "Found workspace: $WORKSPACE"
-            xcodebuild -workspace "$WORKSPACE" -list
-          elif ls *.xcodeproj 1> /dev/null 2>&1; then
-            PROJECT=$(ls *.xcodeproj | head -1)
-            echo "Found project: $PROJECT"
-            xcodebuild -project "$PROJECT" -list
-          else
-            echo "ERROR: No .xcodeproj or .xcworkspace found in ios_app/"
-            ls -la
-          fi
-
       - name: Build for Simulator
         run: |
           cd ios_app
@@ -57,12 +31,7 @@ jobs:
               -scheme "$SCHEME" \
               -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
               -configuration Debug \
-              CODE_SIGNING_ALLOWED=NO \
-              | xcpretty || xcodebuild clean build \
-              -workspace "$WORKSPACE" \
-              -scheme "$SCHEME" \
-              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
-              -configuration Debug \
+              -derivedDataPath ../DerivedData \
               CODE_SIGNING_ALLOWED=NO
           else
             PROJECT=$(ls *.xcodeproj | head -1)
@@ -73,35 +42,38 @@ jobs:
               -scheme "$SCHEME" \
               -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
               -configuration Debug \
-              CODE_SIGNING_ALLOWED=NO \
-              | xcpretty || xcodebuild clean build \
-              -project "$PROJECT" \
-              -scheme "$SCHEME" \
-              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
-              -configuration Debug \
+              -derivedDataPath ../DerivedData \
               CODE_SIGNING_ALLOWED=NO
           fi
 
-      - name: Boot simulator and launch app
+      - name: Find built app
         run: |
-          # Get the app path
-          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "*.app" -path "*/Debug-iphonesimulator/*" | head -1)
+          echo "=== Searching for .app ==="
+          find DerivedData -name "*.app" -type d | head -10
+
+      - name: Boot simulator and take screenshot
+        run: |
+          APP_PATH=$(find DerivedData -name "*.app" -path "*/Debug-iphonesimulator/*" -type d | head -1)
           echo "App path: $APP_PATH"
 
-          # Boot iPad simulator
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: No .app found in DerivedData"
+            find DerivedData -name "*.app" -type d
+            exit 1
+          fi
+
           UDID=$(xcrun simctl list devices available | grep "iPad (10th generation)" | head -1 | grep -oE '[A-F0-9-]{36}')
           echo "Simulator UDID: $UDID"
-          xcrun simctl boot "$UDID" || true
-          sleep 10
 
-          # Install and launch
+          xcrun simctl boot "$UDID" || true
+          sleep 15
+
           xcrun simctl install "$UDID" "$APP_PATH"
-          BUNDLE_ID=$(defaults read "$APP_PATH/Info" CFBundleIdentifier)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP_PATH/Info.plist")
           echo "Bundle ID: $BUNDLE_ID"
           xcrun simctl launch "$UDID" "$BUNDLE_ID"
-          sleep 5
+          sleep 8
 
-          # Screenshot
           mkdir -p screenshots
           xcrun simctl io "$UDID" screenshot screenshots/app_launch.png
           echo "Screenshot saved!"
@@ -118,6 +90,4 @@ jobs:
         if: failure()
         with:
           name: build-logs
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/**/Logs/
-            /tmp/*.log
+          path: DerivedData/**/Logs/
