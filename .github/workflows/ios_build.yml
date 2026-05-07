@@ -19,15 +19,22 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
+      - name: Debug repo structure and libraries
+        run: |
+          echo "=== All library files ==="
+          find . -name "*.a" -o -name "*.dylib" -o -name "*.framework" | grep -v DerivedData
+          echo "=== ios_app folder ==="
+          ls -la ios_app/
+          echo "=== Root folder ==="
+          ls -la
+
       - name: Patch Mac Catalyst incompatible APIs
         run: |
           sed -i '' \
             's/FileManager.default.homeDirectoryForCurrentUser/FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!/g' \
             ios_app/FAISSservice.swift
-          echo "=== Patched lines ==="
-          grep -n "documentDirectory" ios_app/FAISSservice.swift
 
-      - name: Build for Mac Catalyst
+      - name: Build for Mac Catalyst (verbose linker)
         run: |
           xcodebuild clean build \
             -project ios_app.xcodeproj \
@@ -36,30 +43,14 @@ jobs:
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee build_output.txt | grep -E "error:|warning:|BUILD FAILED|BUILD SUCCEEDED" || true
+            OTHER_LDFLAGS="-v" \
+            2>&1 | tee build_output.txt | grep -E "error:|ld:|BUILD FAILED|BUILD SUCCEEDED|library not found" || true
 
           if grep -q "BUILD FAILED" build_output.txt; then
-            echo "=== FULL ERROR OUTPUT ==="
-            grep -A 5 "error:" build_output.txt | head -60
+            echo "=== LINKER ERRORS ==="
+            grep -E "library not found|framework not found|ld:|linker" build_output.txt | head -30
             exit 1
           fi
-
-      - name: Launch app and screenshot
-        run: |
-          APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
-          echo "App: $APP_PATH"
-          open "$APP_PATH" &
-          sleep 8
-          mkdir -p screenshots
-          screencapture -x screenshots/app_launch.png
-          echo "Screenshot saved!"
-
-      - name: Upload screenshots
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: simulator-screenshots
-          path: screenshots/
 
       - name: Upload build log
         uses: actions/upload-artifact@v4
