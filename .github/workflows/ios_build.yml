@@ -19,6 +19,14 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
+      - name: Patch Mac Catalyst incompatible APIs
+        run: |
+          sed -i '' \
+            's/FileManager.default.homeDirectoryForCurrentUser/FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!/g' \
+            ios_app/FAISSservice.swift
+          echo "=== Patched lines ==="
+          grep -n "documentDirectory" ios_app/FAISSservice.swift
+
       - name: Build for Mac Catalyst
         run: |
           xcodebuild clean build \
@@ -29,8 +37,7 @@ jobs:
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build_output.txt | grep -E "error:|warning:|BUILD FAILED|BUILD SUCCEEDED" || true
-          
-          # Show full output if failed
+
           if grep -q "BUILD FAILED" build_output.txt; then
             echo "=== FULL ERROR OUTPUT ==="
             grep -A 5 "error:" build_output.txt | head -60
