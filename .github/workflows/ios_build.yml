@@ -24,15 +24,23 @@ jobs:
           brew install libomp cmake
           echo "libomp prefix: $(brew --prefix libomp)"
 
-      - name: Download Qwen3-0.6B model (Q2_K, 296MB)
+      - name: Download Qwen3-0.6B model (Q2_K, ~296MB)
         run: |
-          echo "Downloading qwen.gguf from Hugging Face (unsloth Q2_K)..."
+          echo "Downloading qwen.gguf..."
           curl -L \
             "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q2_K.gguf" \
             -o ios_app/qwen.gguf \
             --progress-bar
-          echo "Model size: $(du -sh ios_app/qwen.gguf)"
-          file ios_app/qwen.gguf
+          echo "Qwen model size: $(du -sh ios_app/qwen.gguf)"
+
+      - name: Download nomic-embed model (Q4_K_M, ~90MB)
+        run: |
+          echo "Downloading nomic-embed.gguf..."
+          curl -L \
+            "https://huggingface.co/gaianet/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5-Q4_K_M.gguf" \
+            -o ios_app/nomic-embed.gguf \
+            --progress-bar
+          echo "Nomic model size: $(du -sh ios_app/nomic-embed.gguf)"
 
       - name: Build llama.cpp for Mac Catalyst
         run: |
@@ -100,13 +108,6 @@ jobs:
             's/FileManager.default.homeDirectoryForCurrentUser/FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!/g' \
             ios_app/FAISSservice.swift
 
-      - name: List all libraries and model
-        run: |
-          echo "=== .a files ==="
-          ls -la ios_app/*.a 2>/dev/null || echo "No .a files"
-          echo "=== model file ==="
-          ls -lh ios_app/qwen.gguf 2>/dev/null || echo "No model file"
-
       - name: Build for Mac Catalyst
         run: |
           OMP_PREFIX=$(brew --prefix libomp)
@@ -128,27 +129,72 @@ jobs:
             exit 1
           fi
 
-      - name: Copy model into built app bundle
+      - name: Copy models into built app bundle
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
           echo "App path: $APP_PATH"
-          # Try both Mac Catalyst bundle locations
-          cp ios_app/qwen.gguf "$APP_PATH/Contents/Resources/qwen.gguf" 2>/dev/null || true
-          cp ios_app/qwen.gguf "$APP_PATH/Contents/MacOS/qwen.gguf" 2>/dev/null || true
+          RESOURCES="$APP_PATH/Contents/Resources"
+          mkdir -p "$RESOURCES"
+          cp ios_app/qwen.gguf "$RESOURCES/qwen.gguf"
+          cp ios_app/nomic-embed.gguf "$RESOURCES/nomic-embed.gguf"
+          # Also copy to root of bundle as fallback
           cp ios_app/qwen.gguf "$APP_PATH/qwen.gguf" 2>/dev/null || true
-          echo "=== App bundle contents ==="
-          find "$APP_PATH" -name "*.gguf" 2>/dev/null || echo "No gguf in bundle"
-          ls "$APP_PATH/Contents/" 2>/dev/null || ls "$APP_PATH/" 2>/dev/null
+          cp ios_app/nomic-embed.gguf "$APP_PATH/nomic-embed.gguf" 2>/dev/null || true
+          echo "=== Models in bundle ==="
+          find "$APP_PATH" -name "*.gguf"
 
-      - name: Launch app and screenshot
+      - name: Screenshot 1 - App launch (home screen, light mode)
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
-          echo "Launching: $APP_PATH"
+          # Force light mode
+          defaults write -g AppleInterfaceStyle -string ""
           open "$APP_PATH" &
           sleep 20
           mkdir -p screenshots
-          screencapture -x screenshots/app_launch.png
-          echo "Screenshot taken"
+          screencapture -x screenshots/01_home_light.png
+          echo "Screenshot 1 taken"
+
+      - name: Screenshot 2 - PDF selection screen
+        run: |
+          # Click the "Tap to select PDFs" area using AppleScript
+          osascript <<'EOF'
+          tell application "System Events"
+            delay 2
+            -- Click the PDF selection button area
+            key code 36
+          end tell
+          EOF
+          sleep 3
+          screencapture -x screenshots/02_pdf_selection.png
+          echo "Screenshot 2 taken"
+
+      - name: Screenshot 3 - Dark mode home screen
+        run: |
+          # Kill app, switch to dark mode, relaunch
+          pkill -f "ios_app" 2>/dev/null || true
+          sleep 2
+          defaults write -g AppleInterfaceStyle -string "Dark"
+          APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
+          open "$APP_PATH" &
+          sleep 20
+          screencapture -x screenshots/03_home_dark.png
+          echo "Screenshot 3 taken"
+
+      - name: Screenshot 4 - Chat / history screen (dark mode)
+        run: |
+          # Navigate to chat history using AppleScript keyboard shortcut
+          osascript <<'EOF'
+          tell application "System Events"
+            delay 2
+            -- Try to open sidebar/history panel
+            keystroke "1" using {command down}
+          end tell
+          EOF
+          sleep 3
+          screencapture -x screenshots/04_history_dark.png
+          echo "Screenshot 4 taken"
+          # Reset interface style
+          defaults delete -g AppleInterfaceStyle 2>/dev/null || true
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
