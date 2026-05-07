@@ -25,15 +25,19 @@ jobs:
           cd llama_src
           mkdir build-catalyst && cd build-catalyst
           cmake .. \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_SYSROOT=macosx \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_BUILD_TYPE=Release \
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DCMAKE_BUILD_TYPE=Release
-          make -j4 llama
-          cp libllama.a ../../ios_app/libllama-ios.a
-          echo "llama built successfully"
+            -DLLAMA_BUILD_SERVER=OFF \
+            -DGGML_METAL=OFF \
+            -DBUILD_SHARED_LIBS=OFF
+          make -j4 llama ggml
+          find . -name "*.a" | head -20
+          cp src/libllama.a ../../ios_app/libllama-ios.a || \
+          cp libllama.a ../../ios_app/libllama-ios.a || \
+          find . -name "libllama.a" -exec cp {} ../../ios_app/libllama-ios.a \;
+          echo "llama built: $(ls ../../ios_app/libllama-ios.a)"
 
       - name: Build FAISS for Mac Catalyst
         run: |
@@ -48,8 +52,10 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_BUILD_TYPE=Release
           make -j4 faiss
-          cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
-          echo "FAISS built successfully"
+          find . -name "*.a" | head -10
+          cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a || \
+          find . -name "libfaiss.a" -exec cp {} ../../ios_app/libfaiss-ios.a \;
+          echo "faiss built: $(ls ../../ios_app/libfaiss-ios.a)"
 
       - name: Patch Mac Catalyst incompatible APIs
         run: |
