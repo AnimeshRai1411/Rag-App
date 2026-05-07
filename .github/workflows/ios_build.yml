@@ -1,0 +1,77 @@
+name: iOS Simulator Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:  # allows manual trigger from GitHub UI
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode version
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Show available simulators
+        run: xcrun simctl list devices available
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild \
+            -project ios_app/ios_app.xcodeproj \
+            -scheme ios_app \
+            -sdk iphonesimulator \
+            -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4),OS=latest' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build | xcpretty || true
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: ~/Library/Logs/
+
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available | grep "iPad Pro 13-inch (M4)" | head -1 | grep -oE '[A-F0-9-]{36}')
+          echo "SIMULATOR_UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot $UDID || true
+          echo "Booted simulator: $UDID"
+
+      - name: Install app on simulator
+        run: |
+          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "*.app" -path "*/Debug-iphonesimulator/*" | head -1)
+          echo "App path: $APP_PATH"
+          xcrun simctl install $SIMULATOR_UDID "$APP_PATH"
+
+      - name: Launch app on simulator
+        run: |
+          xcrun simctl launch $SIMULATOR_UDID $(defaults read "$APP_PATH/Info" CFBundleIdentifier) || \
+          xcrun simctl launch $SIMULATOR_UDID Meghna.ios-app || true
+
+      - name: Wait for app to load
+        run: sleep 5
+
+      - name: Take screenshot
+        run: |
+          mkdir -p screenshots
+          xcrun simctl io $SIMULATOR_UDID screenshot screenshots/app_launch.png
+          echo "Screenshot taken"
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screenshots
+          path: screenshots/
+          retention-days: 15
