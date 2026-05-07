@@ -21,14 +21,14 @@ jobs:
 
       - name: Show scheme list
         run: |
-          xcodebuild -project ios_app/ios_app.xcodeproj -list
+          xcodebuild -project ios_app.xcodeproj -list
 
       - name: Build for Simulator
         run: |
-          SCHEME=$(xcodebuild -project ios_app/ios_app.xcodeproj -list | grep -A 20 "Schemes:" | grep -v "Schemes:" | grep -v "^$" | head -1 | xargs)
+          SCHEME=$(xcodebuild -project ios_app.xcodeproj -list | grep -A 20 "Schemes:" | grep -v "Schemes:" | grep -v "^$" | head -1 | xargs)
           echo "Using scheme: $SCHEME"
           xcodebuild clean build \
-            -project ios_app/ios_app.xcodeproj \
+            -project ios_app.xcodeproj \
             -scheme "$SCHEME" \
             -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
             -configuration Debug \
@@ -75,3 +75,4 @@ jobs:
         with:
           name: build-logs
           path: DerivedData/**/Logs/
+          
