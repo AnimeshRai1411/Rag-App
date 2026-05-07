@@ -3,75 +3,121 @@ name: iOS Simulator Build
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
-  workflow_dispatch:  # allows manual trigger from GitHub UI
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Select Xcode version
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Show available simulators
-        run: xcrun simctl list devices available
-
-      - name: Build for iOS Simulator
+      - name: Show repo structure (debug)
         run: |
-          xcodebuild \
-            -project ios_app/ios_app.xcodeproj \
-            -scheme ios_app \
-            -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4),OS=latest' \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO \
-            build | xcpretty || true
+          echo "=== Root ==="
+          ls -la
+          echo "=== ios_app folder ==="
+          ls -la ios_app/ || echo "ios_app folder not found"
+          echo "=== Looking for xcodeproj/xcworkspace ==="
+          find . -name "*.xcodeproj" -o -name "*.xcworkspace" | head -20
 
-      - name: Upload build logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-logs
-          path: ~/Library/Logs/
-
-      - name: Boot simulator
+      - name: List available schemes (debug)
         run: |
-          UDID=$(xcrun simctl list devices available | grep "iPad Pro 13-inch (M4)" | head -1 | grep -oE '[A-F0-9-]{36}')
-          echo "SIMULATOR_UDID=$UDID" >> $GITHUB_ENV
-          xcrun simctl boot $UDID || true
-          echo "Booted simulator: $UDID"
+          cd ios_app
+          # Try xcworkspace first, then xcodeproj
+          if ls *.xcworkspace 1> /dev/null 2>&1; then
+            WORKSPACE=$(ls *.xcworkspace | head -1)
+            echo "Found workspace: $WORKSPACE"
+            xcodebuild -workspace "$WORKSPACE" -list
+          elif ls *.xcodeproj 1> /dev/null 2>&1; then
+            PROJECT=$(ls *.xcodeproj | head -1)
+            echo "Found project: $PROJECT"
+            xcodebuild -project "$PROJECT" -list
+          else
+            echo "ERROR: No .xcodeproj or .xcworkspace found in ios_app/"
+            ls -la
+          fi
 
-      - name: Install app on simulator
+      - name: Build for Simulator
         run: |
+          cd ios_app
+          if ls *.xcworkspace 1> /dev/null 2>&1; then
+            WORKSPACE=$(ls *.xcworkspace | head -1)
+            SCHEME=$(xcodebuild -workspace "$WORKSPACE" -list | grep -A 10 "Schemes:" | grep -v "Schemes:" | head -1 | xargs)
+            echo "Building workspace: $WORKSPACE, scheme: $SCHEME"
+            xcodebuild clean build \
+              -workspace "$WORKSPACE" \
+              -scheme "$SCHEME" \
+              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
+              -configuration Debug \
+              CODE_SIGNING_ALLOWED=NO \
+              | xcpretty || xcodebuild clean build \
+              -workspace "$WORKSPACE" \
+              -scheme "$SCHEME" \
+              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
+              -configuration Debug \
+              CODE_SIGNING_ALLOWED=NO
+          else
+            PROJECT=$(ls *.xcodeproj | head -1)
+            SCHEME=$(xcodebuild -project "$PROJECT" -list | grep -A 10 "Schemes:" | grep -v "Schemes:" | head -1 | xargs)
+            echo "Building project: $PROJECT, scheme: $SCHEME"
+            xcodebuild clean build \
+              -project "$PROJECT" \
+              -scheme "$SCHEME" \
+              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
+              -configuration Debug \
+              CODE_SIGNING_ALLOWED=NO \
+              | xcpretty || xcodebuild clean build \
+              -project "$PROJECT" \
+              -scheme "$SCHEME" \
+              -destination 'platform=iOS Simulator,name=iPad (10th generation),OS=latest' \
+              -configuration Debug \
+              CODE_SIGNING_ALLOWED=NO
+          fi
+
+      - name: Boot simulator and launch app
+        run: |
+          # Get the app path
           APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "*.app" -path "*/Debug-iphonesimulator/*" | head -1)
           echo "App path: $APP_PATH"
-          xcrun simctl install $SIMULATOR_UDID "$APP_PATH"
 
-      - name: Launch app on simulator
-        run: |
-          xcrun simctl launch $SIMULATOR_UDID $(defaults read "$APP_PATH/Info" CFBundleIdentifier) || \
-          xcrun simctl launch $SIMULATOR_UDID Meghna.ios-app || true
+          # Boot iPad simulator
+          UDID=$(xcrun simctl list devices available | grep "iPad (10th generation)" | head -1 | grep -oE '[A-F0-9-]{36}')
+          echo "Simulator UDID: $UDID"
+          xcrun simctl boot "$UDID" || true
+          sleep 10
 
-      - name: Wait for app to load
-        run: sleep 5
+          # Install and launch
+          xcrun simctl install "$UDID" "$APP_PATH"
+          BUNDLE_ID=$(defaults read "$APP_PATH/Info" CFBundleIdentifier)
+          echo "Bundle ID: $BUNDLE_ID"
+          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          sleep 5
 
-      - name: Take screenshot
-        run: |
+          # Screenshot
           mkdir -p screenshots
-          xcrun simctl io $SIMULATOR_UDID screenshot screenshots/app_launch.png
-          echo "Screenshot taken"
+          xcrun simctl io "$UDID" screenshot screenshots/app_launch.png
+          echo "Screenshot saved!"
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: simulator-screenshots
           path: screenshots/
-          retention-days: 15
+
+      - name: Upload build logs on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-logs
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/**/Logs/
+            /tmp/*.log
