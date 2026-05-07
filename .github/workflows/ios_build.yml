@@ -22,13 +22,18 @@ jobs:
       - name: Install dependencies
         run: brew install libomp cmake
 
-      - name: Build llama.cpp
+      - name: Build llama.cpp for Mac Catalyst
         run: |
           git clone https://github.com/ggerganov/llama.cpp.git llama_src
           cd llama_src
           mkdir build-out && cd build-out
           cmake .. \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path) \
+            -DCMAKE_C_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_BUILD_TYPE=Release \
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
@@ -36,11 +41,17 @@ jobs:
             -DGGML_METAL=OFF \
             -DBUILD_SHARED_LIBS=OFF
           make -j4
-          find . -name "*.a" -exec cp {} ../../ios_app/ \;
+          # Copy all .a files to ios_app
+          find . -name "*.a" | while read f; do
+            echo "Copying $f"
+            cp "$f" ../../ios_app/
+          done
+          # Also create the -ios.a aliases the project expects
           cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
+          echo "=== Libraries copied ==="
           ls ../../ios_app/*.a
 
-      - name: Build FAISS
+      - name: Build FAISS for Mac Catalyst
         run: |
           git clone https://github.com/facebookresearch/faiss.git faiss_src
           cd faiss_src
@@ -52,12 +63,18 @@ jobs:
             -DBUILD_SHARED_LIBS=OFF \
             -DFAISS_OPT_LEVEL=generic \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path) \
+            -DCMAKE_C_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi -I$(brew --prefix libomp)/include" \
+            -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_BUILD_TYPE=Release \
             -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$(brew --prefix libomp)/include" \
             -DOpenMP_CXX_LIB_NAMES="omp" \
             -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib
           make -j4 faiss
-          find . -name "libfaiss.a" -exec cp {} ../../ios_app/libfaiss-ios.a \;
+          cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
+          echo "=== FAISS library ==="
           ls ../../ios_app/libfaiss-ios.a
 
       - name: Patch Mac Catalyst incompatible APIs
@@ -67,7 +84,7 @@ jobs:
             ios_app/FAISSservice.swift
 
       - name: List all libraries
-        run: ls -la ios_app/*.a 2>/dev/null || echo "No .a files"
+        run: ls -la ios_app/*.a 2>/dev/null || echo "No .a files found"
 
       - name: Build for Mac Catalyst
         run: |
@@ -81,7 +98,7 @@ jobs:
             2>&1 | tee build_output.txt || true
 
           echo "=== LINKER ERRORS ==="
-          grep -E "library not found|framework not found|ld:|linker|error:" build_output.txt | head -30
+          grep -E "library not found|framework not found|built for|error:" build_output.txt | head -30
 
           if grep -q "BUILD FAILED" build_output.txt; then
             exit 1
@@ -90,6 +107,7 @@ jobs:
       - name: Launch app and screenshot
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
+          echo "App path: $APP_PATH"
           open "$APP_PATH" &
           sleep 8
           mkdir -p screenshots
