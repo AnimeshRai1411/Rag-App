@@ -26,14 +26,6 @@ jobs:
         run: |
           git clone https://github.com/ggerganov/llama.cpp.git llama_src
           cd llama_src
-
-          # Patch httplib to guard the unavailable macCatalyst API
-          find . -name "httplib.h" -o -name "httplib.cpp" 2>/dev/null | while read f; do
-            sed -i '' \
-              's/SecTrustCopyAnchorCertificates(\&certs)/#if !TARGET_OS_MACCATALYST\n  SecTrustCopyAnchorCertificates(\&certs)\n#else\n  errSecSuccess\n#endif/g' \
-              "$f" 2>/dev/null || true
-          done
-
           mkdir build-out && cd build-out
           cmake .. \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
@@ -51,10 +43,10 @@ jobs:
           make -j4 llama ggml-base ggml-cpu llama-common llama-common-base 2>&1 | tail -30
           find . -name "*.a" | while read f; do cp "$f" ../../ios_app/; done
           cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
-          echo "=== Libraries ==="
+          echo "=== llama libraries ==="
           ls ../../ios_app/*.a
 
-      - name: Build FAISS for Mac Catalyst
+      - name: Build FAISS for Mac Catalyst (no OpenMP)
         run: |
           git clone https://github.com/facebookresearch/faiss.git faiss_src
           cd faiss_src
@@ -65,16 +57,19 @@ jobs:
             -DBUILD_TESTING=OFF \
             -DBUILD_SHARED_LIBS=OFF \
             -DFAISS_OPT_LEVEL=generic \
+            -DFAISS_ENABLE_RAFT=OFF \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path) \
             -DCMAKE_C_FLAGS="-target arm64-apple-ios18.2-macabi" \
-            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi -I$(brew --prefix libomp)/include" \
+            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_BUILD_TYPE=Release \
-            -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$(brew --prefix libomp)/include" \
+            -DFAISS_USE_LTO=OFF \
+            -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp" \
             -DOpenMP_CXX_LIB_NAMES="omp" \
-            -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib
+            -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib \
+            -DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=ON
           make -j4 faiss
           cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
           echo "=== FAISS library ==="
@@ -87,10 +82,15 @@ jobs:
             ios_app/FAISSservice.swift
 
       - name: List all libraries
-        run: ls -la ios_app/*.a 2>/dev/null || echo "No .a files found"
+        run: |
+          echo "=== All .a files in ios_app ==="
+          ls -la ios_app/*.a 2>/dev/null || echo "No .a files found"
 
       - name: Build for Mac Catalyst
         run: |
+          OMP_LIB=$(brew --prefix libomp)/lib/libomp.dylib
+          echo "libomp path: $OMP_LIB"
+
           xcodebuild clean build \
             -project ios_app.xcodeproj \
             -scheme ios_app \
@@ -98,10 +98,11 @@ jobs:
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
+            OTHER_LDFLAGS="-lomp -L$(brew --prefix libomp)/lib" \
             2>&1 | tee build_output.txt || true
 
           echo "=== ERRORS ==="
-          grep -E "library not found|framework not found|built for|error:" build_output.txt | grep -v "warning:" | head -30
+          grep -E "library not found|framework not found|symbol.s. not found|built for|error:" build_output.txt | grep -v "warning:" | head -40
 
           if grep -q "BUILD FAILED" build_output.txt; then
             exit 1
