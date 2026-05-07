@@ -27,24 +27,22 @@ jobs:
             -destination 'platform=macOS,variant=Mac Catalyst' \
             -configuration Debug \
             -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED=NO
-
-      - name: Find built app
-        run: |
-          echo "=== Built apps ==="
-          find DerivedData -name "*.app" -type d | head -10
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build_output.txt | grep -E "error:|warning:|BUILD FAILED|BUILD SUCCEEDED" || true
+          
+          # Show full output if failed
+          if grep -q "BUILD FAILED" build_output.txt; then
+            echo "=== FULL ERROR OUTPUT ==="
+            grep -A 5 "error:" build_output.txt | head -60
+            exit 1
+          fi
 
       - name: Launch app and screenshot
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
           echo "App: $APP_PATH"
-
           open "$APP_PATH" &
           sleep 8
-
-          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP_PATH/Info.plist")
-          echo "Bundle ID: $BUNDLE_ID"
-
           mkdir -p screenshots
           screencapture -x screenshots/app_launch.png
           echo "Screenshot saved!"
@@ -56,9 +54,9 @@ jobs:
           name: simulator-screenshots
           path: screenshots/
 
-      - name: Upload build logs on failure
+      - name: Upload build log
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: build-logs
-          path: DerivedData/**/Logs/
+          path: build_output.txt
