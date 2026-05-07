@@ -20,8 +20,7 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
       - name: Install dependencies
-        run: |
-          brew install libomp cmake
+        run: brew install libomp cmake
 
       - name: Build llama.cpp
         run: |
@@ -37,14 +36,9 @@ jobs:
             -DGGML_METAL=OFF \
             -DBUILD_SHARED_LIBS=OFF
           make -j4
-          find . -name "libllama.a" | head -5
-          find . -name "libggml.a" | head -5
-          # Copy all .a files to ios_app
           find . -name "*.a" -exec cp {} ../../ios_app/ \;
-          # Rename to expected names
-          ls ../../ios_app/*.a
           cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
-          echo "Done building llama"
+          ls ../../ios_app/*.a
 
       - name: Build FAISS
         run: |
@@ -63,21 +57,17 @@ jobs:
             -DOpenMP_CXX_LIB_NAMES="omp" \
             -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib
           make -j4 faiss
-          find . -name "libfaiss.a" | head -5
           find . -name "libfaiss.a" -exec cp {} ../../ios_app/libfaiss-ios.a \;
-          echo "Done building FAISS"
+          ls ../../ios_app/libfaiss-ios.a
 
       - name: Patch Mac Catalyst incompatible APIs
         run: |
           sed -i '' \
             's/FileManager.default.homeDirectoryForCurrentUser/FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!/g' \
             ios_app/FAISSservice.swift
-          echo "Patched FAISSservice.swift"
 
-      - name: List libraries
-        run: |
-          echo "=== Libraries in ios_app ==="
-          ls -la ios_app/*.a 2>/dev/null || echo "No .a files found"
+      - name: List all libraries
+        run: ls -la ios_app/*.a 2>/dev/null || echo "No .a files"
 
       - name: Build for Mac Catalyst
         run: |
@@ -88,17 +78,18 @@ jobs:
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee build_output.txt | grep -E "error:|BUILD FAILED|BUILD SUCCEEDED" || true
+            2>&1 | tee build_output.txt || true
+
+          echo "=== LINKER ERRORS ==="
+          grep -E "library not found|framework not found|ld:|linker|error:" build_output.txt | head -30
 
           if grep -q "BUILD FAILED" build_output.txt; then
-            grep -E "error:|library not found" build_output.txt | head -20
             exit 1
           fi
 
       - name: Launch app and screenshot
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
-          echo "App: $APP_PATH"
           open "$APP_PATH" &
           sleep 8
           mkdir -p screenshots
@@ -113,7 +104,7 @@ jobs:
 
       - name: Upload build log
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: build-logs
           path: build_output.txt
