@@ -26,12 +26,20 @@ jobs:
         run: |
           git clone https://github.com/ggerganov/llama.cpp.git llama_src
           cd llama_src
+
+          # Patch httplib to guard the unavailable macCatalyst API
+          find . -name "httplib.h" -o -name "httplib.cpp" 2>/dev/null | while read f; do
+            sed -i '' \
+              's/SecTrustCopyAnchorCertificates(\&certs)/#if !TARGET_OS_MACCATALYST\n  SecTrustCopyAnchorCertificates(\&certs)\n#else\n  errSecSuccess\n#endif/g' \
+              "$f" 2>/dev/null || true
+          done
+
           mkdir build-out && cd build-out
           cmake .. \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path) \
             -DCMAKE_C_FLAGS="-target arm64-apple-ios18.2-macabi" \
-            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi -DCPPHTTPLIB_OPENSSL_SUPPORT=0" \
             -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_BUILD_TYPE=Release \
@@ -40,15 +48,10 @@ jobs:
             -DLLAMA_BUILD_SERVER=OFF \
             -DGGML_METAL=OFF \
             -DBUILD_SHARED_LIBS=OFF
-          make -j4
-          # Copy all .a files to ios_app
-          find . -name "*.a" | while read f; do
-            echo "Copying $f"
-            cp "$f" ../../ios_app/
-          done
-          # Also create the -ios.a aliases the project expects
+          make -j4 llama ggml-base ggml-cpu llama-common llama-common-base 2>&1 | tail -30
+          find . -name "*.a" | while read f; do cp "$f" ../../ios_app/; done
           cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
-          echo "=== Libraries copied ==="
+          echo "=== Libraries ==="
           ls ../../ios_app/*.a
 
       - name: Build FAISS for Mac Catalyst
@@ -97,8 +100,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build_output.txt || true
 
-          echo "=== LINKER ERRORS ==="
-          grep -E "library not found|framework not found|built for|error:" build_output.txt | head -30
+          echo "=== ERRORS ==="
+          grep -E "library not found|framework not found|built for|error:" build_output.txt | grep -v "warning:" | head -30
 
           if grep -q "BUILD FAILED" build_output.txt; then
             exit 1
