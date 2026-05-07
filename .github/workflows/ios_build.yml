@@ -24,14 +24,15 @@ jobs:
           brew install libomp cmake
           echo "libomp prefix: $(brew --prefix libomp)"
 
-      - name: Download Qwen3-0.6B model
+      - name: Download Qwen3-0.6B model (Q2_K, 296MB)
         run: |
-          echo "Downloading qwen.gguf from Hugging Face..."
+          echo "Downloading qwen.gguf from Hugging Face (unsloth Q2_K)..."
           curl -L \
-            "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/qwen3-0.6b-q4_k_m.gguf" \
+            "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q2_K.gguf" \
             -o ios_app/qwen.gguf \
             --progress-bar
           echo "Model size: $(du -sh ios_app/qwen.gguf)"
+          file ios_app/qwen.gguf
 
       - name: Build llama.cpp for Mac Catalyst
         run: |
@@ -131,17 +132,20 @@ jobs:
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
           echo "App path: $APP_PATH"
-          cp ios_app/qwen.gguf "$APP_PATH/Contents/Resources/qwen.gguf" 2>/dev/null || \
+          # Try both Mac Catalyst bundle locations
+          cp ios_app/qwen.gguf "$APP_PATH/Contents/Resources/qwen.gguf" 2>/dev/null || true
+          cp ios_app/qwen.gguf "$APP_PATH/Contents/MacOS/qwen.gguf" 2>/dev/null || true
           cp ios_app/qwen.gguf "$APP_PATH/qwen.gguf" 2>/dev/null || true
           echo "=== App bundle contents ==="
-          ls "$APP_PATH/"
+          find "$APP_PATH" -name "*.gguf" 2>/dev/null || echo "No gguf in bundle"
+          ls "$APP_PATH/Contents/" 2>/dev/null || ls "$APP_PATH/" 2>/dev/null
 
       - name: Launch app and screenshot
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
           echo "Launching: $APP_PATH"
           open "$APP_PATH" &
-          sleep 15
+          sleep 20
           mkdir -p screenshots
           screencapture -x screenshots/app_launch.png
           echo "Screenshot taken"
