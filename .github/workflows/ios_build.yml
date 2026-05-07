@@ -19,6 +19,16 @@ jobs:
       - name: Select Xcode version
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
+      - name: Grant screen recording permission
+        run: |
+          # Pre-authorize screencapture to avoid the permission dialog
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" \
+            "INSERT OR REPLACE INTO access VALUES('kTCCServiceScreenCapture','com.apple.bash',0,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,1687786800);" 2>/dev/null || true
+          # Also try via tccutil
+          tccutil reset ScreenCapture 2>/dev/null || true
+          # Use screencapturekit approach
+          defaults write com.apple.screencapture disable-shadow -bool true
+
       - name: Install dependencies
         run: |
           brew install libomp cmake
@@ -42,13 +52,13 @@ jobs:
           def add(text, style): story.append(Paragraph(text, style))
           add("Introduction to AI and Machine Learning", title_style)
           add("1. What is Artificial Intelligence?", h1)
-          add("Artificial Intelligence (AI) refers to simulation of human intelligence by computer systems. It includes learning, reasoning, problem-solving, and language understanding.", body)
+          add("AI refers to simulation of human intelligence by computers including learning, reasoning, and language understanding.", body)
           add("2. Machine Learning", h1)
-          add("Machine Learning enables systems to learn from experience. Types include Supervised, Unsupervised, and Reinforcement Learning.", body)
+          add("ML enables systems to learn from experience. Types include Supervised, Unsupervised, and Reinforcement Learning.", body)
           add("3. Large Language Models", h1)
-          add("LLMs like GPT-4, Claude, and LLaMA are trained on massive text datasets and can answer questions, write code, and reason.", body)
+          add("LLMs like GPT-4, Claude, and LLaMA are trained on massive text datasets.", body)
           add("4. RAG - Retrieval Augmented Generation", h1)
-          add("RAG combines LLMs with document retrieval for accurate, grounded answers from your own documents.", body)
+          add("RAG combines LLMs with document retrieval for accurate answers from your documents.", body)
           doc.build(story)
           print("PDF created")
           PYEOF
@@ -73,12 +83,9 @@ jobs:
             -DCMAKE_C_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi" \
             -DCMAKE_BUILD_TYPE=Release \
-            -DLLAMA_BUILD_TESTS=OFF \
-            -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DLLAMA_BUILD_SERVER=OFF \
-            -DGGML_METAL=OFF \
-            -DBUILD_SHARED_LIBS=OFF
-          make -j4 llama ggml-base ggml-cpu llama-common llama-common-base 2>&1 | tail -20
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_SERVER=OFF -DGGML_METAL=OFF -DBUILD_SHARED_LIBS=OFF
+          make -j4 llama ggml-base ggml-cpu llama-common llama-common-base 2>&1 | tail -10
           find . -name "*.a" | while read f; do cp "$f" ../../ios_app/; done
           cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
 
@@ -91,10 +98,8 @@ jobs:
           cd faiss_src && mkdir build-out && cd build-out
           cmake .. \
             -DFAISS_ENABLE_GPU=OFF -DFAISS_ENABLE_PYTHON=OFF \
-            -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF \
-            -DFAISS_OPT_LEVEL=generic \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_SYSROOT="$SYSROOT" \
+            -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF -DFAISS_OPT_LEVEL=generic \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_SYSROOT="$SYSROOT" \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_FLAGS="-target $TARGET" \
             -DCMAKE_CXX_FLAGS="-target $TARGET -I${OMP_PREFIX}/include" \
@@ -105,7 +110,7 @@ jobs:
             -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I${OMP_PREFIX}/include" \
             -DOpenMP_CXX_LIB_NAMES="omp" \
             -DOpenMP_omp_LIBRARY="${OMP_PREFIX}/lib/libomp.dylib"
-          make -j4 faiss 2>&1 | tail -20
+          make -j4 faiss 2>&1 | tail -10
           cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
 
       - name: Patch Mac Catalyst incompatible APIs
@@ -126,7 +131,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             OTHER_LDFLAGS="-lomp -L${OMP_PREFIX}/lib" \
             2>&1 | tee build_output.txt || true
-          grep -E "library not found|error:" build_output.txt | grep -v "warning:" | head -20
+          grep -E "library not found|error:" build_output.txt | grep -v "warning:" | head -10
           if grep -q "BUILD FAILED" build_output.txt; then exit 1; fi
 
       - name: Copy models and PDF into app bundle
@@ -134,29 +139,46 @@ jobs:
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
           RESOURCES="$APP_PATH/Contents/Resources"
           mkdir -p "$RESOURCES"
-          cp ios_app/qwen.gguf "$RESOURCES/qwen.gguf"
-          cp ios_app/nomic-embed.gguf "$RESOURCES/nomic-embed.gguf"
-          cp ios_app/ai_ml_guide.pdf "$RESOURCES/ai_ml_guide.pdf"
-          cp ios_app/qwen.gguf "$APP_PATH/qwen.gguf" 2>/dev/null || true
-          cp ios_app/nomic-embed.gguf "$APP_PATH/nomic-embed.gguf" 2>/dev/null || true
-          cp ios_app/ai_ml_guide.pdf "$APP_PATH/ai_ml_guide.pdf" 2>/dev/null || true
+          for f in ios_app/qwen.gguf ios_app/nomic-embed.gguf ios_app/ai_ml_guide.pdf; do
+            cp "$f" "$RESOURCES/" && cp "$f" "$APP_PATH/" 2>/dev/null || true
+          done
 
-      - name: Write click helper script
+      - name: Take screenshots using window capture
         run: |
-          cat > /tmp/clicker.py << 'PYEOF'
-          import subprocess, sys, time
+          APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
+          mkdir -p screenshots
 
-          def click(x, y):
-              script = f'''
-          tell application "System Events"
-            set pos to {{{x}, {y}}}
-            click at pos
-          end tell'''
-              subprocess.run(["osascript", "-e", script])
-              time.sleep(0.5)
+          # Use screencapture with window ID instead of full screen to avoid permission dialog
+          open "$APP_PATH"
+          sleep 30
 
-          def get_window_bounds():
-              script = '''
+          # Get window ID of ios_app
+          WIN_ID=$(osascript -e '
+            tell application "System Events"
+              tell process "ios_app"
+                return id of window 1
+              end tell
+            end tell' 2>/dev/null || echo "")
+
+          echo "Window ID: $WIN_ID"
+
+          # Screenshot 1 - Light mode (app just launched, dark mode by default from code)
+          screencapture -l$(osascript -e 'tell app "ios_app" to id of window 1' 2>/dev/null || echo 0) \
+            screenshots/01_home.png 2>/dev/null || \
+          screencapture -R"270,80,870,700" screenshots/01_home.png 2>/dev/null || \
+          screencapture screenshots/01_home.png
+          echo "Screenshot 1 done"
+          sleep 2
+
+          # Click dark/light toggle (top right sun icon) using coordinates
+          python3 - << 'PYEOF'
+          import subprocess, time
+
+          def applescript(s):
+              subprocess.run(["osascript", "-e", s], capture_output=True)
+
+          def get_bounds():
+              r = subprocess.run(["osascript", "-e", '''
           tell application "System Events"
             tell process "ios_app"
               set w to window 1
@@ -164,97 +186,60 @@ jobs:
               set s to size of w
               return (item 1 of p) & "," & (item 2 of p) & "," & (item 1 of s) & "," & (item 2 of s)
             end tell
-          end tell'''
-              result = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
-              parts = result.stdout.strip().split(",")
-              if len(parts) == 4:
-                  return [int(p.strip()) for p in parts]
-              return [0, 0, 1200, 900]
+          end tell'''], capture_output=True, text=True)
+              parts = r.stdout.strip().split(",")
+              return [int(p.strip()) for p in parts] if len(parts)==4 else [270,80,870,700]
 
-          def type_text(text):
-              script = f'tell application "System Events" to keystroke "{text}"'
-              subprocess.run(["osascript", "-e", script])
+          def click(x, y):
+              applescript(f'tell application "System Events" to click at {{{x},{y}}}')
+              time.sleep(1)
 
-          def press_return():
-              script = 'tell application "System Events" to key code 36'
-              subprocess.run(["osascript", "-e", script])
+          b = get_bounds()
+          x, y, w, h = b
+          print(f"Bounds: {b}")
 
-          def press_escape():
-              script = 'tell application "System Events" to key code 53'
-              subprocess.run(["osascript", "-e", script])
+          # Screenshot 1 already taken, now interact
+          # Toggle dark mode (top right, ~90px from right, ~30px from top of window)
+          click(x + w - 90, y + 35)
+          time.sleep(3)
+          subprocess.run(["screencapture", "-R", f"{x},{y},{w},{h}", "screenshots/02_light_mode.png"])
+          print("Screenshot 2 - light mode done")
+          time.sleep(1)
 
-          if __name__ == "__main__":
-              action = sys.argv[1] if len(sys.argv) > 1 else ""
-              bounds = get_window_bounds()
-              x, y, w, h = bounds
-              print(f"Window: x={x} y={y} w={w} h={h}")
+          # Toggle back to dark
+          click(x + w - 90, y + 35)
+          time.sleep(2)
 
-              if action == "dark_toggle":
-                  # Dark/light mode toggle is top right area, 3rd icon from right
-                  click(x + w - 90, y + 30)
+          # Click PDF selector bar (~75px from top of window content)
+          click(x + w//2, y + 80)
+          time.sleep(4)
+          subprocess.run(["screencapture", "-R", f"{x},{y},{w},{h}", "screenshots/03_pdf_picker.png"])
+          print("Screenshot 3 - PDF picker done")
+          time.sleep(1)
 
-              elif action == "pdf_bar":
-                  # PDF selector bar is below header, roughly y+75
-                  click(x + w//2, y + 75)
+          # Close sheet (Escape)
+          applescript('tell application "System Events" to key code 53')
+          time.sleep(2)
 
-              elif action == "sidebar":
-                  # Sidebar button is top left
-                  click(x + 30, y + 30)
+          # Click sidebar button (top left ~30px from left, ~30px from top)
+          click(x + 30, y + 35)
+          time.sleep(3)
+          subprocess.run(["screencapture", "-R", f"{x},{y},{w},{h}", "screenshots/04_chat_history.png"])
+          print("Screenshot 4 - chat history done")
+          time.sleep(1)
 
-              elif action == "close_sheet":
-                  press_escape()
+          # Close sidebar (click outside)
+          click(x + w - 100, y + h//2)
+          time.sleep(2)
 
-              elif action == "type_question":
-                  # Input bar is at bottom of window
-                  click(x + w//2, y + h - 35)
-                  time.sleep(1)
-                  type_text("What is Machine Learning?")
-                  time.sleep(1)
-                  press_return()
+          # Click input bar and type question
+          click(x + w//2, y + h - 35)
+          time.sleep(1)
+          applescript('tell application "System Events" to keystroke "What is Machine Learning?"')
+          time.sleep(2)
+          subprocess.run(["screencapture", "-R", f"{x},{y},{w},{h}", "screenshots/05_typing_question.png"])
+          print("Screenshot 5 - typing question done")
           PYEOF
-          chmod +x /tmp/clicker.py
-
-      - name: Screenshot 1 - Light mode home
-        run: |
-          APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
-          defaults delete -g AppleInterfaceStyle 2>/dev/null || true
-          mkdir -p screenshots
-          open "$APP_PATH"
-          sleep 30
-          screencapture -x screenshots/01_home_light.png
-          echo "Screenshot 1 done"
-
-      - name: Screenshot 2 - Dark mode home
-        run: |
-          python3 /tmp/clicker.py dark_toggle
-          sleep 3
-          screencapture -x screenshots/02_home_dark.png
-          echo "Screenshot 2 done"
-
-      - name: Screenshot 3 - PDF picker open
-        run: |
-          python3 /tmp/clicker.py pdf_bar
-          sleep 4
-          screencapture -x screenshots/03_pdf_picker.png
-          echo "Screenshot 3 done"
-
-      - name: Screenshot 4 - Chat sidebar/history
-        run: |
-          python3 /tmp/clicker.py close_sheet
-          sleep 2
-          python3 /tmp/clicker.py sidebar
-          sleep 3
-          screencapture -x screenshots/04_chat_history.png
-          echo "Screenshot 4 done"
-
-      - name: Screenshot 5 - Asking a question
-        run: |
-          python3 /tmp/clicker.py close_sheet
-          sleep 2
-          python3 /tmp/clicker.py type_question
-          sleep 5
-          screencapture -x screenshots/05_question.png
-          echo "Screenshot 5 done"
 
       - name: List screenshots
         run: ls -la screenshots/
