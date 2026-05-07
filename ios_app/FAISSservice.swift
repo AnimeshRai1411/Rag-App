@@ -225,7 +225,7 @@ class FAISSService {
     // MARK: - Storage Paths
     private func getStorageURL() -> URL {
         #if targetEnvironment(macCatalyst) || os(macOS)
-        return FileManager.default.homeDirectoryForCurrentUser
+      return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
             .appendingPathComponent("Desktop/faiss_output")
         #else
         return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -236,7 +236,7 @@ class FAISSService {
     private func getPDFOutputURL(for pdfName: String) -> URL {
         let cleanName = PDFProcessor.cleanPDFName(pdfName)
         #if targetEnvironment(macCatalyst) || os(macOS)
-        return FileManager.default.homeDirectoryForCurrentUser
+      return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
             .appendingPathComponent("Desktop/faiss_outputs/\(cleanName)")
         #else
         return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
