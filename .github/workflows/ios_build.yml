@@ -20,7 +20,11 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
 
       - name: Install dependencies
-        run: brew install libomp cmake
+        run: |
+          brew install libomp cmake
+          echo "libomp prefix: $(brew --prefix libomp)"
+          ls $(brew --prefix libomp)/lib/
+          ls $(brew --prefix libomp)/include/
 
       - name: Build llama.cpp for Mac Catalyst
         run: |
@@ -46,34 +50,41 @@ jobs:
           echo "=== llama libraries ==="
           ls ../../ios_app/*.a
 
-      - name: Build FAISS for Mac Catalyst (no OpenMP)
+      - name: Build FAISS for Mac Catalyst
         run: |
+          OMP_PREFIX=$(brew --prefix libomp)
+          SYSROOT=$(xcrun --sdk macosx --show-sdk-path)
+          TARGET="arm64-apple-ios18.2-macabi"
+
           git clone https://github.com/facebookresearch/faiss.git faiss_src
           cd faiss_src
           mkdir build-out && cd build-out
+
           cmake .. \
             -DFAISS_ENABLE_GPU=OFF \
             -DFAISS_ENABLE_PYTHON=OFF \
             -DBUILD_TESTING=OFF \
             -DBUILD_SHARED_LIBS=OFF \
             -DFAISS_OPT_LEVEL=generic \
-            -DFAISS_ENABLE_RAFT=OFF \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path) \
-            -DCMAKE_C_FLAGS="-target arm64-apple-ios18.2-macabi" \
-            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios18.2-macabi" \
-            -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
-            -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios18.2-macabi" \
+            -DCMAKE_OSX_SYSROOT="$SYSROOT" \
             -DCMAKE_BUILD_TYPE=Release \
-            -DFAISS_USE_LTO=OFF \
-            -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp" \
+            -DCMAKE_C_COMPILER=$(xcrun -find clang) \
+            -DCMAKE_CXX_COMPILER=$(xcrun -find clang++) \
+            -DCMAKE_C_FLAGS="-target $TARGET" \
+            -DCMAKE_CXX_FLAGS="-target $TARGET -I${OMP_PREFIX}/include" \
+            -DCMAKE_EXE_LINKER_FLAGS="-target $TARGET -L${OMP_PREFIX}/lib -lomp" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-target $TARGET -L${OMP_PREFIX}/lib -lomp" \
+            -DOpenMP_C_FLAGS="-Xpreprocessor -fopenmp -I${OMP_PREFIX}/include" \
+            -DOpenMP_C_LIB_NAMES="omp" \
+            -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I${OMP_PREFIX}/include" \
             -DOpenMP_CXX_LIB_NAMES="omp" \
-            -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib \
-            -DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=ON
-          make -j4 faiss
+            -DOpenMP_omp_LIBRARY="${OMP_PREFIX}/lib/libomp.dylib"
+
+          make -j4 faiss 2>&1 | tail -30
           cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
           echo "=== FAISS library ==="
-          ls ../../ios_app/libfaiss-ios.a
+          ls -la ../../ios_app/libfaiss-ios.a
 
       - name: Patch Mac Catalyst incompatible APIs
         run: |
@@ -88,8 +99,7 @@ jobs:
 
       - name: Build for Mac Catalyst
         run: |
-          OMP_LIB=$(brew --prefix libomp)/lib/libomp.dylib
-          echo "libomp path: $OMP_LIB"
+          OMP_PREFIX=$(brew --prefix libomp)
 
           xcodebuild clean build \
             -project ios_app.xcodeproj \
@@ -98,7 +108,7 @@ jobs:
             -configuration Debug \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            OTHER_LDFLAGS="-lomp -L$(brew --prefix libomp)/lib" \
+            OTHER_LDFLAGS="-lomp -L${OMP_PREFIX}/lib" \
             2>&1 | tee build_output.txt || true
 
           echo "=== ERRORS ==="
