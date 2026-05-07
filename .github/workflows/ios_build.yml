@@ -22,24 +22,84 @@ jobs:
       - name: Install dependencies
         run: |
           brew install libomp cmake
-          echo "libomp prefix: $(brew --prefix libomp)"
+          pip3 install reportlab --break-system-packages
+
+      - name: Generate sample AI/ML PDF
+        run: |
+          python3 << 'PYEOF'
+          from reportlab.lib.pagesizes import letter
+          from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+          from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+          from reportlab.lib.units import inch
+
+          doc = SimpleDocTemplate("ios_app/ai_ml_guide.pdf", pagesize=letter,
+                                  rightMargin=inch, leftMargin=inch,
+                                  topMargin=inch, bottomMargin=inch)
+          styles = getSampleStyleSheet()
+          story = []
+
+          title_style = ParagraphStyle('T', parent=styles['Title'], fontSize=22, spaceAfter=20)
+          h1 = ParagraphStyle('H1', parent=styles['Heading1'], fontSize=16, spaceAfter=10, spaceBefore=16)
+          h2 = ParagraphStyle('H2', parent=styles['Heading2'], fontSize=13, spaceAfter=8, spaceBefore=12)
+          body = ParagraphStyle('B', parent=styles['Normal'], fontSize=11, leading=16, spaceAfter=8)
+
+          def add(text, style): story.append(Paragraph(text, style))
+          def gap(n=10): story.append(Spacer(1, n))
+
+          add("Introduction to Artificial Intelligence and Machine Learning", title_style)
+          gap(20)
+
+          add("1. What is Artificial Intelligence?", h1)
+          add("Artificial Intelligence (AI) refers to the simulation of human intelligence processes by computer systems. These processes include learning, reasoning, problem-solving, perception, and language understanding. AI was founded as an academic discipline in 1956.", body)
+          add("Modern AI systems can perform tasks that typically require human intelligence such as visual perception, speech recognition, decision-making, and language translation. AI is broadly classified into Narrow AI (ANI) for specific tasks, and General AI (AGI) that can perform any intellectual task.", body)
+
+          add("2. What is Machine Learning?", h1)
+          add("Machine Learning (ML) is a subset of AI that enables systems to learn and improve from experience without being explicitly programmed. ML focuses on developing algorithms that can access data and use it to learn for themselves.", body)
+
+          add("2.1 Types of Machine Learning", h2)
+          add("<b>Supervised Learning:</b> The algorithm learns from labeled training data. Examples include classification (spam detection, image recognition) and regression (predicting house prices). Popular algorithms include Linear Regression, Decision Trees, Random Forest, and SVM.", body)
+          add("<b>Unsupervised Learning:</b> The algorithm finds hidden patterns in unlabeled data. Techniques include clustering (K-means) and dimensionality reduction (PCA, t-SNE).", body)
+          add("<b>Reinforcement Learning:</b> An agent learns by taking actions to maximize cumulative reward. AlphaGo defeating world champions at Go is a famous example.", body)
+
+          add("3. Deep Learning and Neural Networks", h1)
+          add("Deep Learning uses neural networks with many layers to learn data representations. Convolutional Neural Networks (CNNs) excel at image recognition. Recurrent Neural Networks (RNNs) and LSTMs handle sequential data like text and speech.", body)
+          add("The Transformer architecture revolutionized NLP with self-attention mechanisms. Models like BERT, GPT, and T5 achieved state-of-the-art results across NLP benchmarks. The paper 'Attention Is All You Need' (2017) introduced transformers.", body)
+
+          add("4. Large Language Models (LLMs)", h1)
+          add("Large Language Models are AI systems trained on massive text datasets. GPT-4 by OpenAI, Claude by Anthropic, Gemini by Google, and LLaMA by Meta are leading LLMs. The Qwen model family by Alibaba Cloud offers strong multilingual performance on reasoning and coding tasks.", body)
+          add("LLMs demonstrate emergent capabilities including few-shot learning, chain-of-thought reasoning, and code generation. These models have billions of parameters trained on internet-scale text.", body)
+
+          add("5. Retrieval Augmented Generation (RAG)", h1)
+          add("RAG combines LLMs with external knowledge retrieval. The pipeline: (1) ingest documents and create embeddings using models like Nomic Embed, (2) store in a vector database like FAISS, (3) retrieve relevant chunks via similarity search, (4) pass context to the LLM for grounded answers.", body)
+          add("On-device RAG runs entirely locally without internet, preserving privacy. llama.cpp enables efficient inference using quantized GGUF models on mobile and edge devices.", body)
+
+          add("6. Key Applications", h1)
+          add("<b>Healthcare:</b> AI powers early disease detection, drug discovery, and medical imaging. DeepMind's AlphaFold solved protein folding, a 50-year biology challenge.", body)
+          add("<b>NLP:</b> Machine translation, sentiment analysis, chatbots powered by transformers. GPT models write code, compose essays, and perform complex reasoning.", body)
+          add("<b>Computer Vision:</b> Object detection, facial recognition, autonomous vehicles using CNNs. YOLO enables real-time detection at high frame rates.", body)
+
+          add("7. The Future of AI", h1)
+          add("Key research areas: multimodal AI combining text, image, audio and video; AI alignment and safety; efficient edge deployment; and autonomous AI agents completing complex multi-step tasks.", body)
+          add("Responsible AI focuses on fairness, transparency, explainability, and minimizing bias. Anthropic, DeepMind, and the Partnership on AI research safe and beneficial AI aligned with human values.", body)
+
+          doc.build(story)
+          print("PDF created: ios_app/ai_ml_guide.pdf")
+          PYEOF
 
       - name: Download Qwen3-0.6B model (Q2_K, ~296MB)
         run: |
           echo "Downloading qwen.gguf..."
           curl -L \
             "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q2_K.gguf" \
-            -o ios_app/qwen.gguf \
-            --progress-bar
+            -o ios_app/qwen.gguf --progress-bar
           echo "Qwen model size: $(du -sh ios_app/qwen.gguf)"
 
-      - name: Download nomic-embed model (Q4_K_M, ~90MB)
+      - name: Download nomic-embed model (~90MB)
         run: |
           echo "Downloading nomic-embed.gguf..."
           curl -L \
             "https://huggingface.co/gaianet/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5-Q4_K_M.gguf" \
-            -o ios_app/nomic-embed.gguf \
-            --progress-bar
+            -o ios_app/nomic-embed.gguf --progress-bar
           echo "Nomic model size: $(du -sh ios_app/nomic-embed.gguf)"
 
       - name: Build llama.cpp for Mac Catalyst
@@ -60,10 +120,9 @@ jobs:
             -DLLAMA_BUILD_SERVER=OFF \
             -DGGML_METAL=OFF \
             -DBUILD_SHARED_LIBS=OFF
-          make -j4 llama ggml-base ggml-cpu llama-common llama-common-base 2>&1 | tail -30
+          make -j4 llama ggml-base ggml-cpu llama-common llama-common-base 2>&1 | tail -20
           find . -name "*.a" | while read f; do cp "$f" ../../ios_app/; done
           cp ../../ios_app/libllama.a ../../ios_app/libllama-ios.a 2>/dev/null || true
-          echo "=== llama libraries ==="
           ls ../../ios_app/*.a
 
       - name: Build FAISS for Mac Catalyst
@@ -71,16 +130,11 @@ jobs:
           OMP_PREFIX=$(brew --prefix libomp)
           SYSROOT=$(xcrun --sdk macosx --show-sdk-path)
           TARGET="arm64-apple-ios18.2-macabi"
-
           git clone https://github.com/facebookresearch/faiss.git faiss_src
-          cd faiss_src
-          mkdir build-out && cd build-out
-
+          cd faiss_src && mkdir build-out && cd build-out
           cmake .. \
-            -DFAISS_ENABLE_GPU=OFF \
-            -DFAISS_ENABLE_PYTHON=OFF \
-            -DBUILD_TESTING=OFF \
-            -DBUILD_SHARED_LIBS=OFF \
+            -DFAISS_ENABLE_GPU=OFF -DFAISS_ENABLE_PYTHON=OFF \
+            -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF \
             -DFAISS_OPT_LEVEL=generic \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_SYSROOT="$SYSROOT" \
@@ -96,11 +150,8 @@ jobs:
             -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I${OMP_PREFIX}/include" \
             -DOpenMP_CXX_LIB_NAMES="omp" \
             -DOpenMP_omp_LIBRARY="${OMP_PREFIX}/lib/libomp.dylib"
-
-          make -j4 faiss 2>&1 | tail -30
+          make -j4 faiss 2>&1 | tail -20
           cp faiss/libfaiss.a ../../ios_app/libfaiss-ios.a
-          echo "=== FAISS library ==="
-          ls -la ../../ios_app/libfaiss-ios.a
 
       - name: Patch Mac Catalyst incompatible APIs
         run: |
@@ -111,7 +162,6 @@ jobs:
       - name: Build for Mac Catalyst
         run: |
           OMP_PREFIX=$(brew --prefix libomp)
-
           xcodebuild clean build \
             -project ios_app.xcodeproj \
             -scheme ios_app \
@@ -121,56 +171,49 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             OTHER_LDFLAGS="-lomp -L${OMP_PREFIX}/lib" \
             2>&1 | tee build_output.txt || true
+          grep -E "library not found|symbol.s. not found|error:" build_output.txt | grep -v "warning:" | head -20
+          if grep -q "BUILD FAILED" build_output.txt; then exit 1; fi
 
-          echo "=== ERRORS ==="
-          grep -E "library not found|framework not found|symbol.s. not found|built for|error:" build_output.txt | grep -v "warning:" | head -40
-
-          if grep -q "BUILD FAILED" build_output.txt; then
-            exit 1
-          fi
-
-      - name: Copy models into built app bundle
+      - name: Copy models and PDF into app bundle
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
-          echo "App path: $APP_PATH"
+          echo "App: $APP_PATH"
           RESOURCES="$APP_PATH/Contents/Resources"
           mkdir -p "$RESOURCES"
           cp ios_app/qwen.gguf "$RESOURCES/qwen.gguf"
           cp ios_app/nomic-embed.gguf "$RESOURCES/nomic-embed.gguf"
-          # Also copy to root of bundle as fallback
+          cp ios_app/ai_ml_guide.pdf "$RESOURCES/ai_ml_guide.pdf"
+          # Fallback copies
           cp ios_app/qwen.gguf "$APP_PATH/qwen.gguf" 2>/dev/null || true
           cp ios_app/nomic-embed.gguf "$APP_PATH/nomic-embed.gguf" 2>/dev/null || true
-          echo "=== Models in bundle ==="
-          find "$APP_PATH" -name "*.gguf"
+          cp ios_app/ai_ml_guide.pdf "$APP_PATH/ai_ml_guide.pdf" 2>/dev/null || true
+          echo "Bundle contents:"
+          ls "$RESOURCES/"
 
-      - name: Screenshot 1 - App launch (home screen, light mode)
+      - name: Screenshot 1 - Home screen (light mode)
         run: |
           APP_PATH=$(find DerivedData -name "*.app" -type d | grep -v "\.app/" | head -1)
-          # Force light mode
-          defaults write -g AppleInterfaceStyle -string ""
+          defaults write -g AppleInterfaceStyle -string "" 2>/dev/null || true
           open "$APP_PATH" &
           sleep 20
           mkdir -p screenshots
           screencapture -x screenshots/01_home_light.png
-          echo "Screenshot 1 taken"
+          echo "Screenshot 1 done"
 
       - name: Screenshot 2 - PDF selection screen
         run: |
-          # Click the "Tap to select PDFs" area using AppleScript
-          osascript <<'EOF'
+          osascript <<'APPLESCRIPT'
           tell application "System Events"
-            delay 2
-            -- Click the PDF selection button area
-            key code 36
+            delay 3
+            keystroke "o" using {command down}
+            delay 3
           end tell
-          EOF
-          sleep 3
+          APPLESCRIPT
           screencapture -x screenshots/02_pdf_selection.png
-          echo "Screenshot 2 taken"
+          echo "Screenshot 2 done"
 
-      - name: Screenshot 3 - Dark mode home screen
+      - name: Screenshot 3 - Dark mode
         run: |
-          # Kill app, switch to dark mode, relaunch
           pkill -f "ios_app" 2>/dev/null || true
           sleep 2
           defaults write -g AppleInterfaceStyle -string "Dark"
@@ -178,23 +221,20 @@ jobs:
           open "$APP_PATH" &
           sleep 20
           screencapture -x screenshots/03_home_dark.png
-          echo "Screenshot 3 taken"
+          echo "Screenshot 3 done"
 
-      - name: Screenshot 4 - Chat / history screen (dark mode)
+      - name: Screenshot 4 - Chat history (dark mode)
         run: |
-          # Navigate to chat history using AppleScript keyboard shortcut
-          osascript <<'EOF'
+          osascript <<'APPLESCRIPT'
           tell application "System Events"
-            delay 2
-            -- Try to open sidebar/history panel
+            delay 3
             keystroke "1" using {command down}
+            delay 2
           end tell
-          EOF
-          sleep 3
+          APPLESCRIPT
           screencapture -x screenshots/04_history_dark.png
-          echo "Screenshot 4 taken"
-          # Reset interface style
           defaults delete -g AppleInterfaceStyle 2>/dev/null || true
+          echo "Screenshot 4 done"
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
