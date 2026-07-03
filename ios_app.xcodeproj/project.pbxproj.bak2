@@ -1,0 +1,937 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		067806B82F8105DF005CB981 /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 067806B72F8105DE005CB981 /* Accelerate.framework */; };
+		067806BA2F810600005CB981 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 067806B92F8105F2005CB981 /* libc++.tbd */; };
+		067809302F866125005CB981 /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0678092F2F866125005CB981 /* Accelerate.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0678064B2F80EF4A005CB981 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 067806352F80EF46005CB981 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0678063C2F80EF46005CB981;
+			remoteInfo = ios_app;
+		};
+		067806552F80EF4A005CB981 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 067806352F80EF46005CB981 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0678063C2F80EF46005CB981;
+			remoteInfo = ios_app;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0678091D2F8658E8005CB981 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = /usr/share/man/man1/;
+			dstSubfolderSpec = 0;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0678063D2F80EF46005CB981 /* ios_app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ios_app.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0678064A2F80EF4A005CB981 /* ios_appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ios_appTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		067806542F80EF4A005CB981 /* ios_appUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ios_appUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		067806B72F8105DE005CB981 /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = System/Library/Frameworks/Accelerate.framework; sourceTree = SDKROOT; };
+		067806B92F8105F2005CB981 /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
+		0678091F2F8658E8005CB981 /* phase1_ingest */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = phase1_ingest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0678092F2F866125005CB981 /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk/System/Library/Frameworks/Accelerate.framework; sourceTree = DEVELOPER_DIR; };
+		ABE91EC02FEE992700A60F01 /* llama.swiftui.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = llama.swiftui.xcodeproj; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		0659D4D82F8760520026CCDC /* Exceptions for "ios_app" folder in "ios_app" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				libfaiss.a,
+				"libfaiss-ios 2.a",
+				llama.cpp,
+				faiss,
+				Untitled,
+			);
+			platformFiltersByRelativePath = {
+				"faiss/build-ios/CMakeFiles/4.3.1/CMakeDetermineCompilerABI_CXX.bin" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/AutoTune.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/Clustering.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IVFlib.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/Index.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/Index2Layer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexAdditiveQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexAdditiveQuantizerFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexBinary.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexBinaryFlat.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexBinaryFromFloat.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexBinaryHNSW.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexBinaryHash.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexBinaryIVF.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexFlat.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexFlatCodes.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexHNSW.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIDMap.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVF.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFAdditiveQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFAdditiveQuantizerFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFFlat.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFFlatPanorama.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFIndependentQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFPQ.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFPQFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFPQR.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFRaBitQ.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFRaBitQFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexIVFSpectralHash.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexLSH.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexLattice.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexNNDescent.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexNSG.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexNeuralNetCodec.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexPQ.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexPQFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexPreTransform.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexRaBitQ.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexRaBitQFastScan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexRefine.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexReplicas.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexRowwiseMinMax.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexScalarQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexShards.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/IndexShardsIVF.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/MatrixStats.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/MetaIndexes.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/VectorTransform.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/clone_index.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/factory_tools.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/AdditiveQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/AuxIndexStructures.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/ClusteringInitialization.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/CodePacker.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/CodePackerRaBitQ.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/FaissException.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/HNSW.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/IDSelector.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/LocalSearchQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/NNDescent.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/NSG.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/Panorama.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/PanoramaStats.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/PolysemousTraining.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/ProductAdditiveQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/ProductQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/RaBitQStats.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/RaBitQUtils.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/RaBitQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/RaBitQuantizerMultiBit.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/ResidualQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/ScalarQuantizer.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/VisitedTable.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/fast_scan/fast_scan.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/hnsw/MinimaxHeap.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/index_read.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/index_write.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/io.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/kmeans1d.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/lattice_Zn.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/mapped_io.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/pq_code_distance/pq_code_distance-generic.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/residual_quantizer_encode_steps.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/scalar_quantizer/training.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/impl/zerocopy_io.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/index_factory.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/invlists/BlockInvertedLists.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/invlists/DirectMap.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/invlists/InvertedLists.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/invlists/InvertedListsIOHook.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/invlists/OnDiskInvertedLists.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/Heap.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/NeuralNet.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/WorkerThread.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/distances.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/distances_fused/distances_fused.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/distances_simd.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/extra_distances.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/hamming.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/partitioning.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/quantize_lut.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/random.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/simd_levels.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/sorting.cpp.o" = (ios, );
+				"faiss/build-ios/faiss/CMakeFiles/faiss.dir/utils/utils.cpp.o" = (ios, );
+			};
+			target = 0678063C2F80EF46005CB981 /* ios_app */;
+		};
+		067809272F865A44005CB981 /* Exceptions for "ios_app" folder in "phase1_ingest" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				EmbeddingService.swift,
+				FAISSservice.swift,
+				FAISSWrapper.mm,
+				LlamaService.swift,
+				PDFProcessor.swift,
+				RAGService.swift,
+			);
+			target = 0678091E2F8658E8005CB981 /* phase1_ingest */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0678063F2F80EF46005CB981 /* ios_app */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				0659D4D82F8760520026CCDC /* Exceptions for "ios_app" folder in "ios_app" target */,
+				067809272F865A44005CB981 /* Exceptions for "ios_app" folder in "phase1_ingest" target */,
+			);
+			path = ios_app;
+			sourceTree = "<group>";
+		};
+		0678064D2F80EF4A005CB981 /* ios_appTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ios_appTests;
+			sourceTree = "<group>";
+		};
+		067806572F80EF4A005CB981 /* ios_appUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ios_appUITests;
+			sourceTree = "<group>";
+		};
+		067809202F8658E9005CB981 /* phase1_ingest */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = phase1_ingest;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0678063A2F80EF46005CB981 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				067806B82F8105DF005CB981 /* Accelerate.framework in Frameworks */,
+				067806BA2F810600005CB981 /* libc++.tbd in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		067806472F80EF4A005CB981 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		067806512F80EF4A005CB981 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0678091C2F8658E8005CB981 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				067809302F866125005CB981 /* Accelerate.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		067806342F80EF46005CB981 = {
+			isa = PBXGroup;
+			children = (
+				0678063F2F80EF46005CB981 /* ios_app */,
+				0678064D2F80EF4A005CB981 /* ios_appTests */,
+				067806572F80EF4A005CB981 /* ios_appUITests */,
+				067809202F8658E9005CB981 /* phase1_ingest */,
+				0678063E2F80EF46005CB981 /* Products */,
+				1AC1E7F7C5F57C32285C3A6E /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		0678063E2F80EF46005CB981 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0678063D2F80EF46005CB981 /* ios_app.app */,
+				0678064A2F80EF4A005CB981 /* ios_appTests.xctest */,
+				067806542F80EF4A005CB981 /* ios_appUITests.xctest */,
+				0678091F2F8658E8005CB981 /* phase1_ingest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1AC1E7F7C5F57C32285C3A6E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				0678092F2F866125005CB981 /* Accelerate.framework */,
+				067806B92F8105F2005CB981 /* libc++.tbd */,
+				067806B72F8105DE005CB981 /* Accelerate.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		ABE928762FEE992700A60F01 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0678063C2F80EF46005CB981 /* ios_app */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0678065E2F80EF4A005CB981 /* Build configuration list for PBXNativeTarget "ios_app" */;
+			buildPhases = (
+				067806392F80EF46005CB981 /* Sources */,
+				0678063A2F80EF46005CB981 /* Frameworks */,
+				0678063B2F80EF46005CB981 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0678063F2F80EF46005CB981 /* ios_app */,
+			);
+			name = ios_app;
+			productName = ios_app;
+			productReference = 0678063D2F80EF46005CB981 /* ios_app.app */;
+			productType = "com.apple.product-type.application";
+		};
+		067806492F80EF4A005CB981 /* ios_appTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 067806612F80EF4A005CB981 /* Build configuration list for PBXNativeTarget "ios_appTests" */;
+			buildPhases = (
+				067806462F80EF4A005CB981 /* Sources */,
+				067806472F80EF4A005CB981 /* Frameworks */,
+				067806482F80EF4A005CB981 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0678064C2F80EF4A005CB981 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0678064D2F80EF4A005CB981 /* ios_appTests */,
+			);
+			name = ios_appTests;
+			productName = ios_appTests;
+			productReference = 0678064A2F80EF4A005CB981 /* ios_appTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		067806532F80EF4A005CB981 /* ios_appUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 067806642F80EF4A005CB981 /* Build configuration list for PBXNativeTarget "ios_appUITests" */;
+			buildPhases = (
+				067806502F80EF4A005CB981 /* Sources */,
+				067806512F80EF4A005CB981 /* Frameworks */,
+				067806522F80EF4A005CB981 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				067806562F80EF4A005CB981 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				067806572F80EF4A005CB981 /* ios_appUITests */,
+			);
+			name = ios_appUITests;
+			productName = ios_appUITests;
+			productReference = 067806542F80EF4A005CB981 /* ios_appUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		0678091E2F8658E8005CB981 /* phase1_ingest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 067809232F8658E9005CB981 /* Build configuration list for PBXNativeTarget "phase1_ingest" */;
+			buildPhases = (
+				0678091B2F8658E8005CB981 /* Sources */,
+				0678091C2F8658E8005CB981 /* Frameworks */,
+				0678091D2F8658E8005CB981 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				067809202F8658E9005CB981 /* phase1_ingest */,
+			);
+			name = phase1_ingest;
+			productName = phase1_ingest;
+			productReference = 0678091F2F8658E8005CB981 /* phase1_ingest */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		067806352F80EF46005CB981 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2640;
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					0678063C2F80EF46005CB981 = {
+						CreatedOnToolsVersion = 26.4;
+					};
+					067806492F80EF4A005CB981 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 0678063C2F80EF46005CB981;
+					};
+					067806532F80EF4A005CB981 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 0678063C2F80EF46005CB981;
+					};
+					0678091E2F8658E8005CB981 = {
+						CreatedOnToolsVersion = 26.4;
+					};
+				};
+			};
+			buildConfigurationList = 067806382F80EF46005CB981 /* Build configuration list for PBXProject "ios_app" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 067806342F80EF46005CB981;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0678063E2F80EF46005CB981 /* Products */;
+			projectDirPath = "";
+			projectReferences = (
+				{
+					ProductGroup = ABE928762FEE992700A60F01 /* Products */;
+					ProjectRef = ABE91EC02FEE992700A60F01 /* llama.swiftui.xcodeproj */;
+				},
+			);
+			projectRoot = "";
+			targets = (
+				0678063C2F80EF46005CB981 /* ios_app */,
+				067806492F80EF4A005CB981 /* ios_appTests */,
+				067806532F80EF4A005CB981 /* ios_appUITests */,
+				0678091E2F8658E8005CB981 /* phase1_ingest */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0678063B2F80EF46005CB981 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		067806482F80EF4A005CB981 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		067806522F80EF4A005CB981 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		067806392F80EF46005CB981 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		067806462F80EF4A005CB981 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		067806502F80EF4A005CB981 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0678091B2F8658E8005CB981 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0678064C2F80EF4A005CB981 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0678063C2F80EF46005CB981 /* ios_app */;
+			targetProxy = 0678064B2F80EF4A005CB981 /* PBXContainerItemProxy */;
+		};
+		067806562F80EF4A005CB981 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0678063C2F80EF46005CB981 /* ios_app */;
+			targetProxy = 067806552F80EF4A005CB981 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0678065C2F80EF4A005CB981 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		0678065D2F80EF4A005CB981 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		0678065F2F80EF4A005CB981 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/ios_app/faiss_headers/**";
+				INFOPLIST_FILE = "ios-app-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ios_app",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/bin",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/bin",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/ggml/src",
+					"$(PROJECT_DIR)/ios_app/faiss/build-mac/faiss",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/src",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/ggml/src/ggml-metal",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/tools/server",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/common",
+					"$(PROJECT_DIR)/ios_app/faiss/build-ios/faiss",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/tests",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/vendor/cpp-httplib",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/tools/server",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/common",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/ggml/src/ggml-blas",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/tests",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/vendor/cpp-httplib",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/tools/mtmd",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-app";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.meghna.pdfchat;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = com.meghna.pdfchat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = ios_app/BridgingHeader.h;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				USER_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/ios_app/faiss_headers/**";
+			};
+			name = Debug;
+		};
+		067806602F80EF4A005CB981 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/ios_app/faiss_headers/**";
+				INFOPLIST_FILE = "ios-app-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ios_app",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/bin",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/bin",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/ggml/src",
+					"$(PROJECT_DIR)/ios_app/faiss/build-mac/faiss",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/src",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/ggml/src/ggml-metal",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/tools/server",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/common",
+					"$(PROJECT_DIR)/ios_app/faiss/build-ios/faiss",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/tests",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/vendor/cpp-httplib",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/tools/server",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/common",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/ggml/src/ggml-blas",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/tests",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build/vendor/cpp-httplib",
+					"$(PROJECT_DIR)/ios_app/llama.cpp/build-mac/tools/mtmd",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-app";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.meghna.pdfchat;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = com.meghna.pdfchat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = ios_app/BridgingHeader.h;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				USER_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/ios_app/faiss_headers/**";
+			};
+			name = Release;
+		};
+		067806622F80EF4A005CB981 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-appTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ios_app.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ios_app";
+			};
+			name = Debug;
+		};
+		067806632F80EF4A005CB981 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-appTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ios_app.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ios_app";
+			};
+			name = Release;
+		};
+		067806652F80EF4A005CB981 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				GENERATE_INFOPLIST_FILE = NO;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-appUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ios_app;
+			};
+			name = Debug;
+		};
+		067806662F80EF4A005CB981 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				GENERATE_INFOPLIST_FILE = NO;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-appUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ios_app;
+			};
+			name = Release;
+		};
+		067809242F8658E9005CB981 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				ENABLE_HARDENED_RUNTIME = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/ios_app/**",
+					"$(PROJECT_DIR)/ios_app/faiss_headers/**",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ios_app/**",
+					"$(PROJECT_DIR)/ios_app",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				NEW_SETTING = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/ios_app/BridgingHeader.h";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		067809252F8658E9005CB981 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = M9G2G3QTH7;
+				ENABLE_HARDENED_RUNTIME = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/ios_app/**",
+					"$(PROJECT_DIR)/ios_app/faiss_headers/**",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ios_app/**",
+					"$(PROJECT_DIR)/ios_app",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				NEW_SETTING = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/ios_app/BridgingHeader.h";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		067806382F80EF46005CB981 /* Build configuration list for PBXProject "ios_app" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0678065C2F80EF4A005CB981 /* Debug */,
+				0678065D2F80EF4A005CB981 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0678065E2F80EF4A005CB981 /* Build configuration list for PBXNativeTarget "ios_app" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0678065F2F80EF4A005CB981 /* Debug */,
+				067806602F80EF4A005CB981 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		067806612F80EF4A005CB981 /* Build configuration list for PBXNativeTarget "ios_appTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				067806622F80EF4A005CB981 /* Debug */,
+				067806632F80EF4A005CB981 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		067806642F80EF4A005CB981 /* Build configuration list for PBXNativeTarget "ios_appUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				067806652F80EF4A005CB981 /* Debug */,
+				067806662F80EF4A005CB981 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		067809232F8658E9005CB981 /* Build configuration list for PBXNativeTarget "phase1_ingest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				067809242F8658E9005CB981 /* Debug */,
+				067809252F8658E9005CB981 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 067806352F80EF46005CB981 /* Project object */;
+}

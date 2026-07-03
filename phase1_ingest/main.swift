@@ -2,8 +2,8 @@ import Foundation
 
 print("[Phase1] Starting multi-PDF ingestion...")
 
-let pdfFolder    = "/Users/vinushtanisha/Desktop/pdfs"
-let outputFolder = "/Users/vinushtanisha/Desktop/faiss_outputs"
+let pdfFolder    = "/Users/animeshrai/Desktop/AARUUSH"
+let outputFolder = "/Users/animeshrai/Desktop/faiss_outputs"
 
 // Create output folder if needed
 try? FileManager.default.createDirectory(
@@ -27,7 +27,9 @@ guard !pdfFiles.isEmpty else {
 }
 
 // Load embedding model
-let modelPath = "/Users/vinushtanisha/Desktop/ios_app/ios_app/nomic-embed.gguf"
+// NOTE: set this to wherever nomic-embed.gguf lives on THIS machine.
+// (Was previously hardcoded to another user's home directory.)
+let modelPath = "/Users/animeshrai/Documents/mac_os/ios_app/nomic-embed.gguf"
 EmbeddingService.shared.loadModelFromPath(modelPath) { success, error in
     guard success else {
         print("[Phase1] Failed to load embedding model: \(error ?? "unknown")")

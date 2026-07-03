@@ -8,12 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		067806B82F8105DF005CB981 /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 067806B72F8105DE005CB981 /* Accelerate.framework */; };
-		067806BA2F810600005CB981 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 067806B92F8105F2005CB981 /* libc++.tbd */; };
 		067809302F866125005CB981 /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0678092F2F866125005CB981 /* Accelerate.framework */; };
-		9D9065F828FCE98C9230D01C /* libfaiss-mac.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 533A744DFCBEB8316D83795E /* libfaiss-mac.a */; };
-		AEA0D003E0E80F8C8AA35DF5 /* libllama-ios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 92D09AE5EF86146CC8F4C144 /* libllama-ios.a */; };
-		C428F8393A73D421A2698C54 /* libllama-mac-combined.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D33D6E4D20C4C723A338D693 /* libllama-mac-combined.a */; };
-		F2ECEBC0F6997D72CE4C0856 /* libfaiss-ios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EF0A8803E439CD522A40375A /* libfaiss-ios.a */; };
+		FA15540000000000000000F2 /* faiss_outputs in Resources */ = {isa = PBXBuildFile; fileRef = FA15540000000000000000F1 /* faiss_outputs */; };
+		FA15540000000000000000F4 /* pdfs in Resources */ = {isa = PBXBuildFile; fileRef = FA15540000000000000000F3 /* pdfs */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,10 +50,9 @@
 		067806B92F8105F2005CB981 /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
 		0678091F2F8658E8005CB981 /* phase1_ingest */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = phase1_ingest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0678092F2F866125005CB981 /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk/System/Library/Frameworks/Accelerate.framework; sourceTree = DEVELOPER_DIR; };
-		533A744DFCBEB8316D83795E /* libfaiss-mac.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = "libfaiss-mac.a"; path = "ios_app/libfaiss-mac.a"; sourceTree = "<group>"; };
-		92D09AE5EF86146CC8F4C144 /* libllama-ios.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = "libllama-ios.a"; path = "ios_app/libllama-ios.a"; sourceTree = "<group>"; };
-		D33D6E4D20C4C723A338D693 /* libllama-mac-combined.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = "libllama-mac-combined.a"; path = "ios_app/libllama-mac-combined.a"; sourceTree = "<group>"; };
-		EF0A8803E439CD522A40375A /* libfaiss-ios.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = "libfaiss-ios.a"; path = "ios_app/libfaiss-ios.a"; sourceTree = "<group>"; };
+		ABE91EC02FEE992700A60F01 /* llama.swiftui.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = llama.swiftui.xcodeproj; sourceTree = "<group>"; };
+		FA15540000000000000000F1 /* faiss_outputs */ = {isa = PBXFileReference; lastKnownFileType = folder; path = faiss_outputs; sourceTree = "<group>"; };
+		FA15540000000000000000F3 /* pdfs */ = {isa = PBXFileReference; lastKnownFileType = folder; path = pdfs; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -64,20 +60,20 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				libfaiss.a,
-				"libllama-combined2.a",
-				Untitled,
 			);
 			target = 0678063C2F80EF46005CB981 /* ios_app */;
 		};
 		067809272F865A44005CB981 /* Exceptions for "ios_app" folder in "phase1_ingest" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				EmbeddingService.swift,
-				FAISSservice.swift,
-				FAISSWrapper.mm,
-				LlamaService.swift,
-				PDFProcessor.swift,
-				RAGService.swift,
+				ChatListView.swift,
+				ContentView.swift,
+				DatabaseService.swift,
+				ios_appApp.swift,
+				"libfaiss-ios.a",
+				libfaiss.a,
+				"libllama-ios.a",
+				Models.swift,
 			);
 			target = 0678091E2F8658E8005CB981 /* phase1_ingest */;
 		};
@@ -116,9 +112,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				067806B82F8105DF005CB981 /* Accelerate.framework in Frameworks */,
-				067806BA2F810600005CB981 /* libc++.tbd in Frameworks */,
-				F2ECEBC0F6997D72CE4C0856 /* libfaiss-ios.a in Frameworks */,
-				AEA0D003E0E80F8C8AA35DF5 /* libllama-ios.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -141,8 +134,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				067809302F866125005CB981 /* Accelerate.framework in Frameworks */,
-				9D9065F828FCE98C9230D01C /* libfaiss-mac.a in Frameworks */,
-				C428F8393A73D421A2698C54 /* libllama-mac-combined.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -153,15 +144,13 @@
 			isa = PBXGroup;
 			children = (
 				0678063F2F80EF46005CB981 /* ios_app */,
+				FA15540000000000000000F1 /* faiss_outputs */,
+				FA15540000000000000000F3 /* pdfs */,
 				0678064D2F80EF4A005CB981 /* ios_appTests */,
 				067806572F80EF4A005CB981 /* ios_appUITests */,
 				067809202F8658E9005CB981 /* phase1_ingest */,
 				0678063E2F80EF46005CB981 /* Products */,
 				1AC1E7F7C5F57C32285C3A6E /* Frameworks */,
-				EF0A8803E439CD522A40375A /* libfaiss-ios.a */,
-				92D09AE5EF86146CC8F4C144 /* libllama-ios.a */,
-				533A744DFCBEB8316D83795E /* libfaiss-mac.a */,
-				D33D6E4D20C4C723A338D693 /* libllama-mac-combined.a */,
 			);
 			sourceTree = "<group>";
 		};
@@ -184,6 +173,13 @@
 				067806B72F8105DE005CB981 /* Accelerate.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		ABE928762FEE992700A60F01 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -264,6 +260,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				0678063F2F80EF46005CB981 /* ios_app */,
 				067809202F8658E9005CB981 /* phase1_ingest */,
 			);
 			name = phase1_ingest;
@@ -309,6 +306,12 @@
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0678063E2F80EF46005CB981 /* Products */;
 			projectDirPath = "";
+			projectReferences = (
+				{
+					ProductGroup = ABE928762FEE992700A60F01 /* Products */;
+					ProjectRef = ABE91EC02FEE992700A60F01 /* llama.swiftui.xcodeproj */;
+				},
+			);
 			projectRoot = "";
 			targets = (
 				0678063C2F80EF46005CB981 /* ios_app */,
@@ -324,6 +327,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA15540000000000000000F2 /* faiss_outputs in Resources */,
+				FA15540000000000000000F4 /* pdfs in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -514,10 +519,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M9G2G3QTH7;
 				ENABLE_PREVIEWS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/ios_app/faiss_headers/**";
 				INFOPLIST_FILE = "ios-app-Info.plist";
@@ -539,6 +546,8 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-app";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.meghna.pdfchat;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = com.meghna.pdfchat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -559,10 +568,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M9G2G3QTH7;
 				ENABLE_PREVIEWS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/ios_app/faiss_headers/**";
 				INFOPLIST_FILE = "ios-app-Info.plist";
@@ -584,6 +595,8 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "Meghna.ios-app";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.meghna.pdfchat;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = com.meghna.pdfchat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -695,11 +708,29 @@
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/ios_app/**",
 					"$(PROJECT_DIR)/ios_app",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
 				NEW_SETTING = "";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/faiss/build-mac/faiss/libfaiss.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/src/libllama.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/common/libcommon.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/libggml.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/libggml-base.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/libggml-cpu.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/ggml-blas/libggml-blas.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/ggml-metal/libggml-metal.a",
+					"-framework",
+					Accelerate,
+					"-framework",
+					Metal,
+					"-framework",
+					MetalKit,
+					"-framework",
+					Foundation,
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -721,11 +752,29 @@
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/ios_app/**",
 					"$(PROJECT_DIR)/ios_app",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
 				NEW_SETTING = "";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/faiss/build-mac/faiss/libfaiss.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/src/libllama.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/common/libcommon.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/libggml.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/libggml-base.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/libggml-cpu.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/ggml-blas/libggml-blas.a",
+					"$(PROJECT_DIR)/_vendor_build_dirs_moved/llama.cpp/build-mac/ggml/src/ggml-metal/libggml-metal.a",
+					"-framework",
+					Accelerate,
+					"-framework",
+					Metal,
+					"-framework",
+					MetalKit,
+					"-framework",
+					Foundation,
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;

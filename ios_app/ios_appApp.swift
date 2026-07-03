@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct YourAppNameApp: App {
+struct ios_appApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

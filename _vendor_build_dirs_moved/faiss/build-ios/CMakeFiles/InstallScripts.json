@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/vinushtanisha/Desktop/faiss/build-ios/cmake_install.cmake",
+		"/Users/vinushtanisha/Desktop/faiss/build-ios/faiss/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

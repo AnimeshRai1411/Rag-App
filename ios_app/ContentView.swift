@@ -147,6 +147,7 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.3), value: showChatList)
         .animation(.easeInOut(duration: 0.3), value: isDarkMode)
         .onAppear {
+            provisionBundledKnowledgeBase()
             loadManifest()
             Task { await initialize() }
         }
@@ -273,7 +274,8 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background(bgPrimary)
-        .overlay(Rectangle().frame(height: 1).foregroundColor(dividerColor), alignment: .bottom)
+        .overlay(Rectangle().frame(height: 0.5).foregroundColor(dividerColor), alignment: .bottom)
+        .shadow(color: Color.black.opacity(isDarkMode ? 0.25 : 0.05), radius: 8, x: 0, y: 4)
     }
 
     // MARK: - PDF Selector
@@ -367,7 +369,7 @@ struct ContentView: View {
                 .padding(.horizontal, 16).padding(.vertical, 20)
             }
             .background(messageBg)
-            .onChange(of: messages.count) { _ in
+            .onChange(of: messages.count) { _, _ in
                 if let last = messages.last {
                     withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
                 }
@@ -397,28 +399,40 @@ struct ContentView: View {
 
     private var sendButton: some View {
         let gradient: LinearGradient = canSend
-            ? LinearGradient(colors: [.blue, Color(red: 0.3, green: 0.5, blue: 1.0)],
+            ? LinearGradient(colors: [Color(red: 0.20, green: 0.45, blue: 1.0), Color(red: 0.38, green: 0.30, blue: 0.96)],
                              startPoint: .topLeading, endPoint: .bottomTrailing)
-            : LinearGradient(colors: [Color.gray.opacity(0.4), Color.gray.opacity(0.3)],
+            : LinearGradient(colors: [Color.gray.opacity(0.35), Color.gray.opacity(0.28)],
                              startPoint: .topLeading, endPoint: .bottomTrailing)
         return Button(action: sendMessage) {
             ZStack {
-                Circle().fill(gradient).frame(width: 42, height: 42)
+                Circle().fill(gradient).frame(width: 44, height: 44)
                 Image(systemName: "arrow.up")
-                    .foregroundColor(.white).font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.white).font(.system(size: 17, weight: .bold))
             }
+            .shadow(color: canSend ? Color.blue.opacity(0.45) : .clear, radius: 8, x: 0, y: 4)
         }
         .disabled(!canSend)
+        .scaleEffect(canSend ? 1 : 0.94)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: canSend)
     }
 
     private var inputBar: some View {
-        HStack(spacing: 10) {
-            inputTextField
-            sendButton
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                inputTextField
+                sendButton
+            }
+            Text("AI responses are generated on-device and can make mistakes. Please double-check responses.")
+                .font(.system(size: 11))
+                .foregroundColor(textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 8)
         .background(bgPrimary)
-        .overlay(Rectangle().frame(height: 1).foregroundColor(dividerColor), alignment: .top)
+        .overlay(Rectangle().frame(height: 0.5).foregroundColor(dividerColor), alignment: .top)
+        .shadow(color: Color.black.opacity(isDarkMode ? 0.2 : 0.04), radius: 8, x: 0, y: -3)
     }
 
     // MARK: - Empty State
@@ -427,11 +441,12 @@ struct ContentView: View {
             Spacer().frame(height: 40)
             ZStack {
                 Circle()
-                    .fill(LinearGradient(colors: [Color.blue.opacity(0.3), Color.purple.opacity(0.2)],
+                    .fill(LinearGradient(colors: [Color.blue.opacity(0.35), Color.purple.opacity(0.25)],
                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: 80, height: 80)
+                    .frame(width: 84, height: 84)
+                    .shadow(color: Color.blue.opacity(0.3), radius: 16, x: 0, y: 6)
                 Image(systemName: "text.magnifyingglass")
-                    .font(.system(size: 36)).foregroundColor(textPrimary.opacity(0.8))
+                    .font(.system(size: 36, weight: .medium)).foregroundColor(textPrimary.opacity(0.85))
             }
             VStack(spacing: 8) {
                 Text(selectedPDFs.isEmpty ? "No PDFs Selected" : "Ready to Chat")
@@ -473,7 +488,48 @@ struct ContentView: View {
     private var canSend: Bool {
         isReady && !isLoading
             && !inputText.trimmingCharacters(in: .whitespaces).isEmpty
-            && !selectedPDFs.isEmpty
+    }
+
+    // Copies the FAISS knowledge base and source PDFs bundled with the app
+    // into Documents on first launch, so the app has chunks (and PDF previews)
+    // without any manual file transfer.
+    private func provisionBundledKnowledgeBase() {
+        // Bump this string whenever the bundled knowledge base / PDFs change,
+        // so the app wipes the old copy in Documents and installs the new one.
+        let bundledVersion = "2026-07-dme-1"
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let versionFile = docs.appendingPathComponent(".kb_version")
+        let installed = (try? String(contentsOf: versionFile, encoding: .utf8)) ?? ""
+        let force = installed != bundledVersion
+
+        provisionBundledFolder("faiss_outputs", force: force)
+        provisionBundledFolder("pdfs", force: force)
+
+        if force {
+            try? bundledVersion.write(to: versionFile, atomically: true, encoding: .utf8)
+        }
+    }
+
+    private func provisionBundledFolder(_ name: String, force: Bool) {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let dest = docs.appendingPathComponent(name)
+        if !force && FileManager.default.fileExists(atPath: dest.path) {
+            print("[Bootstrap] \(name) already present in Documents")
+            return
+        }
+        guard let bundled = Bundle.main.url(forResource: name, withExtension: nil) else {
+            print("[Bootstrap] No bundled \(name) found")
+            return
+        }
+        do {
+            if FileManager.default.fileExists(atPath: dest.path) {
+                try FileManager.default.removeItem(at: dest)
+            }
+            try FileManager.default.copyItem(at: bundled, to: dest)
+            print("[Bootstrap] Provisioned \(name) into Documents (force=\(force))")
+        } catch {
+            print("[Bootstrap] Failed to provision \(name): \(error)")
+        }
     }
 
     private func loadManifest() {
@@ -710,6 +766,7 @@ struct MessageBubble: View {
     let onOpenPDF:  (String, Int) -> Void
     @State private var appeared    = false
     @State private var showSource  = false
+    @State private var copied      = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -719,31 +776,62 @@ struct MessageBubble: View {
                     userBubble
                 } else {
                     aiBubble
-                    Spacer(minLength: 50)
+                    Spacer(minLength: 20)
                 }
             }
 
-            // Single source — only shown for AI messages that have a source
-            if !message.isUser, let source = message.sources.first {
-                Button(action: {
-                    withAnimation(.easeInOut(duration: 0.2)) { showSource.toggle() }
-                }) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "doc.text.magnifyingglass").font(.system(size: 10))
-                        Text("Source")
-                            .font(.caption2)
-                        Image(systemName: showSource ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 9))
+            // AI messages: disclaimer note + actions (copy / source)
+            if !message.isUser {
+                HStack(alignment: .top, spacing: 5) {
+                    Image(systemName: "sparkles").font(.system(size: 9))
+                    Text("AI-generated response — it may be inaccurate. Please verify against the source.")
+                        .font(.caption2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundColor(isDarkMode ? Color.white.opacity(0.45) : Color.black.opacity(0.4))
+                .padding(.leading, 36)
+                .padding(.top, 1)
+
+                HStack(spacing: 8) {
+                    Button(action: {
+                        UIPasteboard.general.string = message.text
+                        withAnimation { copied = true }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                            withAnimation { copied = false }
+                        }
+                    }) {
+                        HStack(spacing: 4) {
+                            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                                .font(.system(size: 10))
+                            Text(copied ? "Copied" : "Copy").font(.caption2)
+                        }
+                        .foregroundColor(copied ? .green : (isDarkMode ? .white.opacity(0.6) : .gray))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(isDarkMode ? Color.white.opacity(0.06) : Color.black.opacity(0.05))
+                        .clipShape(Capsule())
                     }
-                    .foregroundColor(.blue.opacity(0.9))
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Color.blue.opacity(0.1))
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(Color.blue.opacity(0.25), lineWidth: 1))
+
+                    if message.sources.first != nil {
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.2)) { showSource.toggle() }
+                        }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "doc.text.magnifyingglass").font(.system(size: 10))
+                                Text("Source").font(.caption2)
+                                Image(systemName: showSource ? "chevron.up" : "chevron.down")
+                                    .font(.system(size: 9))
+                            }
+                            .foregroundColor(.blue.opacity(0.9))
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(Color.blue.opacity(0.1))
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(Color.blue.opacity(0.25), lineWidth: 1))
+                        }
+                    }
                 }
                 .padding(.leading, 36)
 
-                if showSource {
+                if showSource, let source = message.sources.first {
                     Button(action: { onOpenPDF(source.pdfName, source.pageNumber) }) {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 6) {
@@ -785,49 +873,179 @@ struct MessageBubble: View {
             }
         }
         .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 10)
-        .onAppear { withAnimation(.easeOut(duration: 0.25)) { appeared = true } }
+        .offset(y: appeared ? 0 : 12)
+        .scaleEffect(appeared ? 1 : 0.97, anchor: message.isUser ? .bottomTrailing : .bottomLeading)
+        .onAppear { withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) { appeared = true } }
     }
 
     private var userBubble: some View {
         Text(message.text).foregroundColor(.white)
-            .padding(.horizontal, 16).padding(.vertical, 11)
+            .padding(.horizontal, 16).padding(.vertical, 12)
             .background(LinearGradient(
-                colors: [Color(red: 0.2, green: 0.4, blue: 0.9), Color(red: 0.15, green: 0.3, blue: 0.8)],
+                colors: [Color(red: 0.30, green: 0.52, blue: 1.0), Color(red: 0.16, green: 0.32, blue: 0.88)],
                 startPoint: .topLeading, endPoint: .bottomTrailing))
-            .clipShape(RoundedCorner(radius: 18, corners: [.topLeft, .topRight, .bottomLeft]))
+            .clipShape(RoundedCorner(radius: 20, corners: [.topLeft, .topRight, .bottomLeft]))
+            .shadow(color: Color(red: 0.2, green: 0.4, blue: 1.0).opacity(0.35), radius: 8, x: 0, y: 4)
     }
 
     private var aiBubble: some View {
-        let textColor:   Color = isDarkMode ? .white.opacity(0.92) : Color(red: 0.1, green: 0.1, blue: 0.2)
-        let bubbleBg:    Color = isDarkMode ? Color(red: 0.10, green: 0.12, blue: 0.28) : Color(red: 0.88, green: 0.91, blue: 0.97)
-        let borderColor: Color = isDarkMode ? Color.white.opacity(0.07) : Color.black.opacity(0.06)
+        let textColor:   Color = isDarkMode ? .white.opacity(0.95) : Color(red: 0.11, green: 0.12, blue: 0.22)
+        let bubbleBg:    Color = isDarkMode ? Color(red: 0.13, green: 0.15, blue: 0.32) : .white
+        let borderColor: Color = isDarkMode ? Color.white.opacity(0.09) : Color.black.opacity(0.05)
         return HStack(alignment: .bottom, spacing: 8) {
             ZStack {
                 Circle()
                     .fill(LinearGradient(
-                        colors: [Color.purple.opacity(0.6), Color.blue.opacity(0.4)],
+                        colors: [Color.purple.opacity(0.95), Color.blue.opacity(0.75)],
                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: 28, height: 28)
-                Image(systemName: "sparkle").font(.system(size: 12)).foregroundColor(.white)
+                    .frame(width: 30, height: 30)
+                    .shadow(color: Color.purple.opacity(0.5), radius: 6, x: 0, y: 2)
+                Image(systemName: "sparkles").font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
             }
-            Text(parseBold(message.text, color: textColor))
-                .padding(.horizontal, 16).padding(.vertical, 11)
+            formattedMessage(message.text, color: textColor)
+                .padding(.horizontal, 16).padding(.vertical, 12)
                 .background(bubbleBg)
-                .clipShape(RoundedCorner(radius: 18, corners: [.topLeft, .topRight, .bottomRight]))
-                .overlay(RoundedCorner(radius: 18, corners: [.topLeft, .topRight, .bottomRight])
+                .clipShape(RoundedCorner(radius: 20, corners: [.topLeft, .topRight, .bottomRight]))
+                .overlay(RoundedCorner(radius: 20, corners: [.topLeft, .topRight, .bottomRight])
                     .stroke(borderColor, lineWidth: 1))
+                .shadow(color: Color.black.opacity(isDarkMode ? 0.28 : 0.10), radius: 9, x: 0, y: 4)
         }
     }
 
-    private func parseBold(_ text: String, color: Color) -> AttributedString {
-        var result = AttributedString()
-        let parts = text.components(separatedBy: "**")
-        for (index, part) in parts.enumerated() {
-            var chunk = AttributedString(part)
-            chunk.foregroundColor = color
-            chunk.font = index % 2 == 1 ? .body.bold() : .body
-            result += chunk
+    // MARK: - Lightweight markdown renderer
+    // Handles headings (#, ##, ###), **bold**, numbered lists, "- " bullets,
+    // and paragraph spacing so answers read as structured text, not a wall.
+    private struct MDBlock { let isTable: Bool; let lines: [String] }
+
+    @ViewBuilder
+    private func formattedMessage(_ text: String, color: Color) -> some View {
+        let blocks = groupIntoBlocks(text.components(separatedBy: "\n"))
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(blocks.enumerated()), id: \.offset) { entry in
+                if entry.element.isTable {
+                    tableView(entry.element.lines, color: color)
+                } else {
+                    ForEach(Array(entry.element.lines.enumerated()), id: \.offset) { li in
+                        lineView(li.element, color: color)
+                    }
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // Group consecutive table rows so they render as a grid.
+    private func groupIntoBlocks(_ lines: [String]) -> [MDBlock] {
+        var blocks: [MDBlock] = []
+        var buf: [String] = []
+        var bufTable = false
+        func flush() { if !buf.isEmpty { blocks.append(MDBlock(isTable: bufTable, lines: buf)); buf = [] } }
+        for raw in lines {
+            let tbl = isTableLine(raw)
+            if tbl != bufTable { flush(); bufTable = tbl }
+            buf.append(raw)
+        }
+        flush()
+        return blocks
+    }
+
+    private func isTableLine(_ s: String) -> Bool {
+        let t = s.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return false }
+        return t.contains(" | ") || (t.hasPrefix("|") && t.hasSuffix("|") && t.dropFirst().contains("|"))
+    }
+
+    @ViewBuilder
+    private func lineView(_ raw: String, color: Color) -> some View {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty {
+            Color.clear.frame(height: 3)
+        } else if line == "---" || line == "***" || line == "___" {
+            Rectangle().fill(color.opacity(0.15)).frame(height: 1).padding(.vertical, 3)
+        } else if line.hasPrefix("### ") {
+            inline(String(line.dropFirst(4)), color: color, font: .subheadline, baseWeight: .semibold)
+        } else if line.hasPrefix("## ") {
+            inline(String(line.dropFirst(3)), color: color, font: .headline, baseWeight: .semibold)
+        } else if line.hasPrefix("# ") {
+            inline(String(line.dropFirst(2)), color: color, font: .title3, baseWeight: .bold)
+        } else if let r = line.range(of: "^\\d+[.)]\\s+", options: .regularExpression) {
+            HStack(alignment: .top, spacing: 8) {
+                Text(line[line.startIndex..<r.upperBound].trimmingCharacters(in: .whitespaces))
+                    .font(.body.weight(.semibold)).foregroundColor(.blue)
+                inline(String(line[r.upperBound...]), color: color, font: .body)
+                Spacer(minLength: 0)
+            }
+        } else if line.hasPrefix("- ") {
+            HStack(alignment: .top, spacing: 8) {
+                Circle().fill(Color.blue.opacity(0.8))
+                    .frame(width: 5, height: 5).padding(.top, 7)
+                inline(String(line.dropFirst(2)), color: color, font: .body)
+                Spacer(minLength: 0)
+            }
+        } else if line.hasPrefix("> ") {
+            HStack(alignment: .top, spacing: 8) {
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(Color.blue.opacity(0.55)).frame(width: 3)
+                inline(String(line.dropFirst(2)), color: color.opacity(0.85), font: .callout)
+                Spacer(minLength: 0)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            inline(line, color: color, font: .body)
+        }
+    }
+
+    private func tableCells(_ s: String) -> [String] {
+        var t = s.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("|") { t.removeFirst() }
+        if t.hasSuffix("|") { t.removeLast() }
+        return t.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    private func isSeparatorRow(_ s: String) -> Bool {
+        let t = s.replacingOccurrences(of: "|", with: "").replacingOccurrences(of: " ", with: "")
+        return !t.isEmpty && t.allSatisfy { $0 == "-" || $0 == ":" }
+    }
+
+    @ViewBuilder
+    private func tableView(_ rows: [String], color: Color) -> some View {
+        let dataRows = rows.map { $0.trimmingCharacters(in: .whitespaces) }
+                           .filter { !$0.isEmpty && !isSeparatorRow($0) }
+        VStack(spacing: 0) {
+            ForEach(Array(dataRows.enumerated()), id: \.offset) { entry in
+                let isHeader = entry.offset == 0
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(tableCells(entry.element).enumerated()), id: \.offset) { cell in
+                        inline(cell.element, color: color, font: .caption, baseWeight: isHeader ? .bold : .regular)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 8).padding(.vertical, 6)
+                    }
+                }
+                .background(isHeader ? Color.blue.opacity(0.18)
+                            : (entry.offset % 2 == 0 ? color.opacity(0.04) : Color.clear))
+            }
+        }
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.blue.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .padding(.vertical, 2)
+    }
+
+    private func inline(_ s: String, color: Color, font: Font, baseWeight: Font.Weight = .regular) -> Text {
+        let parts = s.components(separatedBy: "**")
+        // "**" markers are balanced only when there's an even number of them,
+        // i.e. an odd number of parts. When they're unbalanced — which happens
+        // when the model opens a bold span on one line and closes it on the
+        // next — we must NOT bold the remainder of the line (that produced the
+        // stray-bold glitch). In that case we drop the stray markers and render
+        // the text plainly instead of showing raw "**" or bolding half the line.
+        let balanced = parts.count % 2 == 1
+        var result = Text("")
+        for (i, part) in parts.enumerated() {
+            let isBold = balanced && (i % 2 == 1)
+            result = result + Text(part)
+                .font(font)
+                .foregroundColor(color)
+                .fontWeight(isBold ? .bold : baseWeight)
         }
         return result
     }

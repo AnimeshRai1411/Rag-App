@@ -15,3 +15,5 @@ build/
 *.a
 *.jpg
 *.png
+# Handover cleanup archive (safe to delete)
+_archive/

@@ -93,17 +93,12 @@ class RAGService {
         var result = text
         result = Self.convertLatexToReadable(result)
 
-        // Only strip markdown formatting if this doesn't look like a structured/table answer
-        let hasTableContent = result.contains(" | ") || result.contains("\t")
-        if !hasTableContent {
-            result = result.replacingOccurrences(of: "(?<!\\*)\\*(?!\\*)(.+?)(?<!\\*)\\*(?!\\*)", with: "$1", options: .regularExpression)
-            result = result.replacingOccurrences(of: "(?<!_)_(?!_)(.+?)(?<!_)_(?!_)", with: "$1", options: .regularExpression)
-            result = result.replacingOccurrences(of: "#{1,6}\\s*", with: "", options: .regularExpression)
-            result = result.replacingOccurrences(of: "```[\\s\\S]*?```", with: "", options: .regularExpression)
-            result = result.replacingOccurrences(of: "`(.+?)`", with: "$1", options: .regularExpression)
-            result = result.replacingOccurrences(of: "(?mi)^\\s*(x{0,3})(ix|iv|v?i{0,3})[.)\\s]+", with: "", options: .regularExpression)
-            result = result.replacingOccurrences(of: "(?m)^\\s*[•‣◦▸▪▫–—-]\\s+", with: "", options: .regularExpression)
-        }
+        // Keep structure (bold, headings, lists) so the UI can render it nicely.
+        // Only strip code fences / inline-code markers and normalize bullet glyphs.
+        result = result.replacingOccurrences(of: "```[a-zA-Z]*", with: "", options: .regularExpression)
+        result = result.replacingOccurrences(of: "`([^`]+)`", with: "$1", options: .regularExpression)
+        result = result.replacingOccurrences(of: "(?m)^[ \\t]*[•‣◦▸▪▫]\\s+", with: "- ", options: .regularExpression)
+        result = result.replacingOccurrences(of: "\\n{3,}", with: "\n\n", options: .regularExpression)
 
         return result.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -231,8 +226,18 @@ class RAGService {
             }
 
             if FAISSService.shared.isEmpty() {
-                DispatchQueue.main.async {
-                    completion("No PDFs loaded. Please select PDFs from the top bar first.", [])
+                // No PDFs loaded — behave like a general-purpose chatbot.
+                let chatPrompt = """
+                You are a helpful, friendly AI assistant. Answer the user's question clearly,
+                accurately, and conversationally. Be thorough where it helps.
+                Use **word** to bold important terms.
+                No bullet points, no roman numerals, no LaTeX, no dollar signs.
+
+                Question: \(question)
+                Answer:
+                """
+                LlamaService.shared.generateResponse(prompt: chatPrompt) { answer in
+                    DispatchQueue.main.async { completion(self.cleanResponse(answer), []) }
                 }
                 return
             }
@@ -264,7 +269,7 @@ class RAGService {
                 return true
             }
 
-            let contextChunks = Array(deduped.prefix(5))
+            let contextChunks = Array(deduped.prefix(6))
 
             let bestChunk = deduped.first!
             let sources: [ChatSource] = bestChunk.source.isEmpty ? [] : [
@@ -286,8 +291,8 @@ class RAGService {
             let historyBlock = self.buildHistoryBlock(from: history)
             let isDetail     = self.wantsDetailedAnswer(question)
             let lengthHint   = isDetail
-                ? "Write a thorough, complete answer. Cover every relevant point."
-                : "Write a clear, complete answer. Do not stop early."
+                ? "Give a complete but focused answer covering the key points. Do not repeat yourself or pad with filler."
+                : "Answer directly in one or two short paragraphs. Do not add filler."
 
             // Inject table reading instruction when relevant
             let tableInstruction = hasTableData ? """
@@ -299,12 +304,21 @@ class RAGService {
             """ : ""
 
             let formatRules = """
-            Formatting rules:
-            - Use **word** to bold important terms.
-            - Lists: plain numbers only: 1. 2. 3.
-            - No markdown headers, no asterisk bullets, no dash bullets.
-            - Math in plain Unicode: σ, τ, π, ε, √, ×, ÷, ±, ≤, ≥.
-            - Fractions as (top)/(bottom). No LaTeX.
+            Rules:
+            - Answer using ONLY the document context. Do not invent facts.
+            - Be accurate and specific: use the exact values, names, and terms from the context.
+            - When asked for names, emails, phone numbers, titles, roles, or dates, copy them
+              CHARACTER-FOR-CHARACTER exactly as written in the context. Never paraphrase,
+              autocomplete, correct, or invent them. Do not change "sponsorship" to "sponsoring".
+            - If a requested detail (a name, an email, etc.) is not present in the context,
+              say plainly that it is not mentioned in the document. Do NOT guess it.
+            - Do not repeat sentences or add generic filler.
+
+            Formatting:
+            - Use **bold** for key terms.
+            - For steps or multiple items, use a numbered list (1. 2. 3.) or "- " bullets.
+            - Separate distinct points with a blank line.
+            - Math in plain Unicode: σ, τ, π, ε, √, ×, ÷, ±, ≤, ≥. No LaTeX.
             - \(lengthHint)
             """
 

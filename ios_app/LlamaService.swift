@@ -9,7 +9,7 @@ class LlamaService {
 
     func loadModel(completion: @escaping (Bool, String?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
-            guard let modelPath = Bundle.main.path(forResource: "qwen", ofType: "gguf") else {
+            guard let modelPath = Bundle.main.path(forResource: "Qwen", ofType: "gguf") else {
                 DispatchQueue.main.async { completion(false, "Model file not found") }
                 return
             }
@@ -38,11 +38,10 @@ class LlamaService {
 
         DispatchQueue.global(qos: .userInitiated).async {
 
-            // FIX: reduced from 40960 → 8192
-            // 40960 caused SIGABRT on iPad — it tried to allocate ~2GB of KV
-            // cache which exceeds available RAM and llama.cpp aborts.
+            // Context window. Large enough for rich prompts + long answers:
+            // up to ~8192 input + ~8192 generated = 16384.
             var contextParams = llama_context_default_params()
-            contextParams.n_ctx = 8192
+            contextParams.n_ctx = 16384
             contextParams.n_threads = 4
             contextParams.n_threads_batch = 4
 
@@ -74,16 +73,16 @@ class LlamaService {
                 return
             }
 
-            // FIX: guard against prompt that's too long to leave room for a response
-            // 6144 input leaves 2048 tokens for the answer
-            if nTokens >= 6144 {
+            // Guard against a prompt so long there's no room left to answer.
+            // 8192 input still leaves ~4096 tokens for the response.
+            if nTokens >= 12288 {
                 DispatchQueue.main.async {
                     completion("The question and document context are too long. Try asking a more specific question or selecting fewer PDFs.")
                 }
                 return
             }
 
-            print("[Llama] Input tokens: \(nTokens) / 8192")
+            print("[Llama] Input tokens: \(nTokens) / 16384")
 
             var batch = llama_batch_init(Int32(nTokens), 0, 1)
             for i in 0..<Int(nTokens) {
@@ -104,16 +103,17 @@ class LlamaService {
             llama_batch_free(batch)
 
             var response = ""
-            // Response budget = whatever context remains after the prompt
-            let maxNewTokens = min(2048, 8192 - Int(nTokens))
+            // Response budget = whatever context remains after the prompt.
+            // Capped so answers stay complete but don't ramble.
+            let maxNewTokens = min(4096, 16384 - Int(nTokens))
             var nCur = Int(nTokens)
 
             // Sampler order: temp → top_k → top_p → dist
             let sparams = llama_sampler_chain_default_params()
             let sampler = llama_sampler_chain_init(sparams)
-            llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.6))
+            llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.2))
             llama_sampler_chain_add(sampler, llama_sampler_init_top_k(40))
-            llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.9, 1))
+            llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.85, 1))
             llama_sampler_chain_add(sampler, llama_sampler_init_dist(1234))
             defer { llama_sampler_free(sampler) }
 
